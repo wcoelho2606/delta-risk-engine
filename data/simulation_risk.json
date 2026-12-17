@@ -1,0 +1,1047 @@
+{
+  "updated_at_utc": "2026-12-17T15:22:04.759038+00:00",
+  "parameters": {
+    "SIGMA": 0.18,
+    "S0": 100.0,
+    "K": 100.0,
+    "R": 0.02,
+    "DT": 0.003968253968253968,
+    "LIFE_DAYS": 20,
+    "N_PATHS": 150000,
+    "SEED": 11
+  },
+  "by_tau": {
+    "tau_18": {
+      "tau_days": 18,
+      "overall_std": 0.0711,
+      "strike_moneyness": 0.99875,
+      "strike_std": 0.07592,
+      "strike_gamma": 0.083,
+      "strike_call_price": 1.92533,
+      "buckets": [
+        {
+          "moneyness": 0.94125,
+          "count": 8,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.94375,
+          "count": 20,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.94625,
+          "count": 28,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.94875,
+          "count": 46,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.95125,
+          "count": 79,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.95375,
+          "count": 131,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.95625,
+          "count": 174,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.95875,
+          "count": 325,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.96125,
+          "count": 455,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.96375,
+          "count": 701,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 0.96625,
+          "count": 975,
+          "pnl_std": 0.06003
+        },
+        {
+          "moneyness": 0.96875,
+          "count": 1357,
+          "pnl_std": 0.06521
+        },
+        {
+          "moneyness": 0.97125,
+          "count": 1932,
+          "pnl_std": 0.06223
+        },
+        {
+          "moneyness": 0.97375,
+          "count": 2383,
+          "pnl_std": 0.06186
+        },
+        {
+          "moneyness": 0.97625,
+          "count": 3163,
+          "pnl_std": 0.06282
+        },
+        {
+          "moneyness": 0.97875,
+          "count": 3886,
+          "pnl_std": 0.06828
+        },
+        {
+          "moneyness": 0.98125,
+          "count": 4717,
+          "pnl_std": 0.06634
+        },
+        {
+          "moneyness": 0.98375,
+          "count": 5596,
+          "pnl_std": 0.07141
+        },
+        {
+          "moneyness": 0.98625,
+          "count": 6489,
+          "pnl_std": 0.0746
+        },
+        {
+          "moneyness": 0.98875,
+          "count": 7305,
+          "pnl_std": 0.07332
+        },
+        {
+          "moneyness": 0.99125,
+          "count": 7993,
+          "pnl_std": 0.07154
+        },
+        {
+          "moneyness": 0.99375,
+          "count": 8651,
+          "pnl_std": 0.07362
+        },
+        {
+          "moneyness": 0.99625,
+          "count": 9309,
+          "pnl_std": 0.07488
+        },
+        {
+          "moneyness": 0.99875,
+          "count": 9424,
+          "pnl_std": 0.07592
+        },
+        {
+          "moneyness": 1.00125,
+          "count": 9165,
+          "pnl_std": 0.07496
+        },
+        {
+          "moneyness": 1.00375,
+          "count": 9133,
+          "pnl_std": 0.07505
+        },
+        {
+          "moneyness": 1.00625,
+          "count": 8572,
+          "pnl_std": 0.07238
+        },
+        {
+          "moneyness": 1.00875,
+          "count": 7816,
+          "pnl_std": 0.07253
+        },
+        {
+          "moneyness": 1.01125,
+          "count": 7105,
+          "pnl_std": 0.07105
+        },
+        {
+          "moneyness": 1.01375,
+          "count": 6445,
+          "pnl_std": 0.0709
+        },
+        {
+          "moneyness": 1.01625,
+          "count": 5540,
+          "pnl_std": 0.07254
+        },
+        {
+          "moneyness": 1.01875,
+          "count": 4760,
+          "pnl_std": 0.0696
+        },
+        {
+          "moneyness": 1.02125,
+          "count": 3939,
+          "pnl_std": 0.06991
+        },
+        {
+          "moneyness": 1.02375,
+          "count": 3141,
+          "pnl_std": 0.06854
+        },
+        {
+          "moneyness": 1.02625,
+          "count": 2469,
+          "pnl_std": 0.05943
+        },
+        {
+          "moneyness": 1.02875,
+          "count": 1942,
+          "pnl_std": 0.06564
+        },
+        {
+          "moneyness": 1.03125,
+          "count": 1427,
+          "pnl_std": 0.06556
+        },
+        {
+          "moneyness": 1.03375,
+          "count": 1042,
+          "pnl_std": 0.05815
+        },
+        {
+          "moneyness": 1.03625,
+          "count": 784,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.03875,
+          "count": 529,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.04125,
+          "count": 337,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.04375,
+          "count": 241,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.04625,
+          "count": 190,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.04875,
+          "count": 109,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.05125,
+          "count": 55,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.05375,
+          "count": 36,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.05625,
+          "count": 27,
+          "pnl_std": null
+        },
+        {
+          "moneyness": 1.05875,
+          "count": 23,
+          "pnl_std": null
+        }
+      ]
+    },
+    "tau_10": {
+      "tau_days": 10,
+      "overall_std": 0.07649,
+      "strike_moneyness": 0.99875,
+      "strike_std": 0.10321,
+      "strike_gamma": 0.1114,
+      "strike_call_price": 1.40623,
+      "buckets": [
+        {
+          "moneyness": 0.94125,
+          "count": 1027,
+          "pnl_std": 0.02501
+        },
+        {
+          "moneyness": 0.94375,
+          "count": 1204,
+          "pnl_std": 0.02697
+        },
+        {
+          "moneyness": 0.94625,
+          "count": 1350,
+          "pnl_std": 0.03246
+        },
+        {
+          "moneyness": 0.94875,
+          "count": 1530,
+          "pnl_std": 0.03082
+        },
+        {
+          "moneyness": 0.95125,
+          "count": 1636,
+          "pnl_std": 0.0382
+        },
+        {
+          "moneyness": 0.95375,
+          "count": 1834,
+          "pnl_std": 0.04244
+        },
+        {
+          "moneyness": 0.95625,
+          "count": 1998,
+          "pnl_std": 0.04773
+        },
+        {
+          "moneyness": 0.95875,
+          "count": 2226,
+          "pnl_std": 0.04854
+        },
+        {
+          "moneyness": 0.96125,
+          "count": 2311,
+          "pnl_std": 0.05501
+        },
+        {
+          "moneyness": 0.96375,
+          "count": 2515,
+          "pnl_std": 0.0568
+        },
+        {
+          "moneyness": 0.96625,
+          "count": 2745,
+          "pnl_std": 0.06669
+        },
+        {
+          "moneyness": 0.96875,
+          "count": 2800,
+          "pnl_std": 0.07179
+        },
+        {
+          "moneyness": 0.97125,
+          "count": 3098,
+          "pnl_std": 0.07711
+        },
+        {
+          "moneyness": 0.97375,
+          "count": 3201,
+          "pnl_std": 0.07795
+        },
+        {
+          "moneyness": 0.97625,
+          "count": 3434,
+          "pnl_std": 0.08226
+        },
+        {
+          "moneyness": 0.97875,
+          "count": 3495,
+          "pnl_std": 0.08229
+        },
+        {
+          "moneyness": 0.98125,
+          "count": 3682,
+          "pnl_std": 0.08509
+        },
+        {
+          "moneyness": 0.98375,
+          "count": 3820,
+          "pnl_std": 0.08965
+        },
+        {
+          "moneyness": 0.98625,
+          "count": 3905,
+          "pnl_std": 0.095
+        },
+        {
+          "moneyness": 0.98875,
+          "count": 4008,
+          "pnl_std": 0.09546
+        },
+        {
+          "moneyness": 0.99125,
+          "count": 4124,
+          "pnl_std": 0.09602
+        },
+        {
+          "moneyness": 0.99375,
+          "count": 4262,
+          "pnl_std": 0.10081
+        },
+        {
+          "moneyness": 0.99625,
+          "count": 4184,
+          "pnl_std": 0.09933
+        },
+        {
+          "moneyness": 0.99875,
+          "count": 4243,
+          "pnl_std": 0.10321
+        },
+        {
+          "moneyness": 1.00125,
+          "count": 4071,
+          "pnl_std": 0.09918
+        },
+        {
+          "moneyness": 1.00375,
+          "count": 4094,
+          "pnl_std": 0.10213
+        },
+        {
+          "moneyness": 1.00625,
+          "count": 4260,
+          "pnl_std": 0.099
+        },
+        {
+          "moneyness": 1.00875,
+          "count": 3934,
+          "pnl_std": 0.09834
+        },
+        {
+          "moneyness": 1.01125,
+          "count": 3930,
+          "pnl_std": 0.09573
+        },
+        {
+          "moneyness": 1.01375,
+          "count": 3898,
+          "pnl_std": 0.08967
+        },
+        {
+          "moneyness": 1.01625,
+          "count": 3670,
+          "pnl_std": 0.0874
+        },
+        {
+          "moneyness": 1.01875,
+          "count": 3514,
+          "pnl_std": 0.08666
+        },
+        {
+          "moneyness": 1.02125,
+          "count": 3356,
+          "pnl_std": 0.08491
+        },
+        {
+          "moneyness": 1.02375,
+          "count": 3264,
+          "pnl_std": 0.077
+        },
+        {
+          "moneyness": 1.02625,
+          "count": 3056,
+          "pnl_std": 0.0781
+        },
+        {
+          "moneyness": 1.02875,
+          "count": 3031,
+          "pnl_std": 0.07244
+        },
+        {
+          "moneyness": 1.03125,
+          "count": 2797,
+          "pnl_std": 0.06973
+        },
+        {
+          "moneyness": 1.03375,
+          "count": 2578,
+          "pnl_std": 0.06509
+        },
+        {
+          "moneyness": 1.03625,
+          "count": 2504,
+          "pnl_std": 0.06286
+        },
+        {
+          "moneyness": 1.03875,
+          "count": 2279,
+          "pnl_std": 0.05947
+        },
+        {
+          "moneyness": 1.04125,
+          "count": 2175,
+          "pnl_std": 0.05254
+        },
+        {
+          "moneyness": 1.04375,
+          "count": 2031,
+          "pnl_std": 0.05181
+        },
+        {
+          "moneyness": 1.04625,
+          "count": 1805,
+          "pnl_std": 0.04761
+        },
+        {
+          "moneyness": 1.04875,
+          "count": 1693,
+          "pnl_std": 0.04315
+        },
+        {
+          "moneyness": 1.05125,
+          "count": 1512,
+          "pnl_std": 0.04015
+        },
+        {
+          "moneyness": 1.05375,
+          "count": 1388,
+          "pnl_std": 0.03723
+        },
+        {
+          "moneyness": 1.05625,
+          "count": 1233,
+          "pnl_std": 0.03556
+        },
+        {
+          "moneyness": 1.05875,
+          "count": 1095,
+          "pnl_std": 0.02798
+        }
+      ]
+    },
+    "tau_5": {
+      "tau_days": 5,
+      "overall_std": 0.0885,
+      "strike_moneyness": 0.99875,
+      "strike_std": 0.1466,
+      "strike_gamma": 0.15751,
+      "strike_call_price": 0.96855,
+      "buckets": [
+        {
+          "moneyness": 0.94125,
+          "count": 1357,
+          "pnl_std": 0.00931
+        },
+        {
+          "moneyness": 0.94375,
+          "count": 1556,
+          "pnl_std": 0.01203
+        },
+        {
+          "moneyness": 0.94625,
+          "count": 1608,
+          "pnl_std": 0.01589
+        },
+        {
+          "moneyness": 0.94875,
+          "count": 1760,
+          "pnl_std": 0.01606
+        },
+        {
+          "moneyness": 0.95125,
+          "count": 1863,
+          "pnl_std": 0.01961
+        },
+        {
+          "moneyness": 0.95375,
+          "count": 1999,
+          "pnl_std": 0.02668
+        },
+        {
+          "moneyness": 0.95625,
+          "count": 2049,
+          "pnl_std": 0.02964
+        },
+        {
+          "moneyness": 0.95875,
+          "count": 2265,
+          "pnl_std": 0.04077
+        },
+        {
+          "moneyness": 0.96125,
+          "count": 2289,
+          "pnl_std": 0.04691
+        },
+        {
+          "moneyness": 0.96375,
+          "count": 2469,
+          "pnl_std": 0.05506
+        },
+        {
+          "moneyness": 0.96625,
+          "count": 2572,
+          "pnl_std": 0.07049
+        },
+        {
+          "moneyness": 0.96875,
+          "count": 2622,
+          "pnl_std": 0.0677
+        },
+        {
+          "moneyness": 0.97125,
+          "count": 2881,
+          "pnl_std": 0.07651
+        },
+        {
+          "moneyness": 0.97375,
+          "count": 2833,
+          "pnl_std": 0.08582
+        },
+        {
+          "moneyness": 0.97625,
+          "count": 3021,
+          "pnl_std": 0.08662
+        },
+        {
+          "moneyness": 0.97875,
+          "count": 3048,
+          "pnl_std": 0.10026
+        },
+        {
+          "moneyness": 0.98125,
+          "count": 3112,
+          "pnl_std": 0.10979
+        },
+        {
+          "moneyness": 0.98375,
+          "count": 3246,
+          "pnl_std": 0.11819
+        },
+        {
+          "moneyness": 0.98625,
+          "count": 3277,
+          "pnl_std": 0.12089
+        },
+        {
+          "moneyness": 0.98875,
+          "count": 3347,
+          "pnl_std": 0.12713
+        },
+        {
+          "moneyness": 0.99125,
+          "count": 3507,
+          "pnl_std": 0.13978
+        },
+        {
+          "moneyness": 0.99375,
+          "count": 3427,
+          "pnl_std": 0.14006
+        },
+        {
+          "moneyness": 0.99625,
+          "count": 3430,
+          "pnl_std": 0.13797
+        },
+        {
+          "moneyness": 0.99875,
+          "count": 3483,
+          "pnl_std": 0.1466
+        },
+        {
+          "moneyness": 1.00125,
+          "count": 3339,
+          "pnl_std": 0.14054
+        },
+        {
+          "moneyness": 1.00375,
+          "count": 3325,
+          "pnl_std": 0.13808
+        },
+        {
+          "moneyness": 1.00625,
+          "count": 3363,
+          "pnl_std": 0.14281
+        },
+        {
+          "moneyness": 1.00875,
+          "count": 3452,
+          "pnl_std": 0.13559
+        },
+        {
+          "moneyness": 1.01125,
+          "count": 3199,
+          "pnl_std": 0.13141
+        },
+        {
+          "moneyness": 1.01375,
+          "count": 3185,
+          "pnl_std": 0.12403
+        },
+        {
+          "moneyness": 1.01625,
+          "count": 3193,
+          "pnl_std": 0.11473
+        },
+        {
+          "moneyness": 1.01875,
+          "count": 3057,
+          "pnl_std": 0.10425
+        },
+        {
+          "moneyness": 1.02125,
+          "count": 2932,
+          "pnl_std": 0.09876
+        },
+        {
+          "moneyness": 1.02375,
+          "count": 2828,
+          "pnl_std": 0.09435
+        },
+        {
+          "moneyness": 1.02625,
+          "count": 2723,
+          "pnl_std": 0.08555
+        },
+        {
+          "moneyness": 1.02875,
+          "count": 2615,
+          "pnl_std": 0.07571
+        },
+        {
+          "moneyness": 1.03125,
+          "count": 2667,
+          "pnl_std": 0.06878
+        },
+        {
+          "moneyness": 1.03375,
+          "count": 2353,
+          "pnl_std": 0.06234
+        },
+        {
+          "moneyness": 1.03625,
+          "count": 2477,
+          "pnl_std": 0.05163
+        },
+        {
+          "moneyness": 1.03875,
+          "count": 2225,
+          "pnl_std": 0.0511
+        },
+        {
+          "moneyness": 1.04125,
+          "count": 2099,
+          "pnl_std": 0.04161
+        },
+        {
+          "moneyness": 1.04375,
+          "count": 2054,
+          "pnl_std": 0.03734
+        },
+        {
+          "moneyness": 1.04625,
+          "count": 1896,
+          "pnl_std": 0.0308
+        },
+        {
+          "moneyness": 1.04875,
+          "count": 1838,
+          "pnl_std": 0.02864
+        },
+        {
+          "moneyness": 1.05125,
+          "count": 1751,
+          "pnl_std": 0.02325
+        },
+        {
+          "moneyness": 1.05375,
+          "count": 1651,
+          "pnl_std": 0.02119
+        },
+        {
+          "moneyness": 1.05625,
+          "count": 1498,
+          "pnl_std": 0.01448
+        },
+        {
+          "moneyness": 1.05875,
+          "count": 1414,
+          "pnl_std": 0.01475
+        }
+      ]
+    },
+    "tau_1": {
+      "tau_days": 1,
+      "overall_std": 0.14778,
+      "strike_moneyness": 0.99875,
+      "strike_std": 0.34577,
+      "strike_gamma": 0.3506,
+      "strike_call_price": 0.39593,
+      "buckets": [
+        {
+          "moneyness": 0.94125,
+          "count": 1482,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 0.94375,
+          "count": 1654,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 0.94625,
+          "count": 1677,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 0.94875,
+          "count": 1824,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 0.95125,
+          "count": 1832,
+          "pnl_std": 1e-05
+        },
+        {
+          "moneyness": 0.95375,
+          "count": 2040,
+          "pnl_std": 2e-05
+        },
+        {
+          "moneyness": 0.95625,
+          "count": 2034,
+          "pnl_std": 5e-05
+        },
+        {
+          "moneyness": 0.95875,
+          "count": 2141,
+          "pnl_std": 0.00013
+        },
+        {
+          "moneyness": 0.96125,
+          "count": 2310,
+          "pnl_std": 0.04
+        },
+        {
+          "moneyness": 0.96375,
+          "count": 2324,
+          "pnl_std": 0.00264
+        },
+        {
+          "moneyness": 0.96625,
+          "count": 2430,
+          "pnl_std": 0.00153
+        },
+        {
+          "moneyness": 0.96875,
+          "count": 2555,
+          "pnl_std": 0.01681
+        },
+        {
+          "moneyness": 0.97125,
+          "count": 2542,
+          "pnl_std": 0.02309
+        },
+        {
+          "moneyness": 0.97375,
+          "count": 2710,
+          "pnl_std": 0.03486
+        },
+        {
+          "moneyness": 0.97625,
+          "count": 2726,
+          "pnl_std": 0.06567
+        },
+        {
+          "moneyness": 0.97875,
+          "count": 2802,
+          "pnl_std": 0.08881
+        },
+        {
+          "moneyness": 0.98125,
+          "count": 2840,
+          "pnl_std": 0.12599
+        },
+        {
+          "moneyness": 0.98375,
+          "count": 2892,
+          "pnl_std": 0.14887
+        },
+        {
+          "moneyness": 0.98625,
+          "count": 2965,
+          "pnl_std": 0.19156
+        },
+        {
+          "moneyness": 0.98875,
+          "count": 3065,
+          "pnl_std": 0.23912
+        },
+        {
+          "moneyness": 0.99125,
+          "count": 3094,
+          "pnl_std": 0.28769
+        },
+        {
+          "moneyness": 0.99375,
+          "count": 3043,
+          "pnl_std": 0.31148
+        },
+        {
+          "moneyness": 0.99625,
+          "count": 3078,
+          "pnl_std": 0.32223
+        },
+        {
+          "moneyness": 0.99875,
+          "count": 3069,
+          "pnl_std": 0.34577
+        },
+        {
+          "moneyness": 1.00125,
+          "count": 2937,
+          "pnl_std": 0.33956
+        },
+        {
+          "moneyness": 1.00375,
+          "count": 3017,
+          "pnl_std": 0.32756
+        },
+        {
+          "moneyness": 1.00625,
+          "count": 2942,
+          "pnl_std": 0.30782
+        },
+        {
+          "moneyness": 1.00875,
+          "count": 3107,
+          "pnl_std": 0.27414
+        },
+        {
+          "moneyness": 1.01125,
+          "count": 2903,
+          "pnl_std": 0.23659
+        },
+        {
+          "moneyness": 1.01375,
+          "count": 2858,
+          "pnl_std": 0.20031
+        },
+        {
+          "moneyness": 1.01625,
+          "count": 2806,
+          "pnl_std": 0.15496
+        },
+        {
+          "moneyness": 1.01875,
+          "count": 2801,
+          "pnl_std": 0.11922
+        },
+        {
+          "moneyness": 1.02125,
+          "count": 2710,
+          "pnl_std": 0.08308
+        },
+        {
+          "moneyness": 1.02375,
+          "count": 2619,
+          "pnl_std": 0.06576
+        },
+        {
+          "moneyness": 1.02625,
+          "count": 2481,
+          "pnl_std": 0.05507
+        },
+        {
+          "moneyness": 1.02875,
+          "count": 2469,
+          "pnl_std": 0.03431
+        },
+        {
+          "moneyness": 1.03125,
+          "count": 2377,
+          "pnl_std": 0.01088
+        },
+        {
+          "moneyness": 1.03375,
+          "count": 2334,
+          "pnl_std": 0.02284
+        },
+        {
+          "moneyness": 1.03625,
+          "count": 2261,
+          "pnl_std": 0.00204
+        },
+        {
+          "moneyness": 1.03875,
+          "count": 2103,
+          "pnl_std": 0.00092
+        },
+        {
+          "moneyness": 1.04125,
+          "count": 2147,
+          "pnl_std": 0.00021
+        },
+        {
+          "moneyness": 1.04375,
+          "count": 1965,
+          "pnl_std": 0.00818
+        },
+        {
+          "moneyness": 1.04625,
+          "count": 1873,
+          "pnl_std": 4e-05
+        },
+        {
+          "moneyness": 1.04875,
+          "count": 1813,
+          "pnl_std": 2e-05
+        },
+        {
+          "moneyness": 1.05125,
+          "count": 1763,
+          "pnl_std": 1e-05
+        },
+        {
+          "moneyness": 1.05375,
+          "count": 1646,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 1.05625,
+          "count": 1566,
+          "pnl_std": 0.0
+        },
+        {
+          "moneyness": 1.05875,
+          "count": 1522,
+          "pnl_std": 0.0
+        }
+      ]
+    }
+  },
+  "rebalance_curve": [
+    {
+      "rebalances": 1,
+      "pnl_std": 0.34125,
+      "pnl_mean": 0.0002
+    },
+    {
+      "rebalances": 4,
+      "pnl_std": 0.18377,
+      "pnl_mean": -0.00042
+    },
+    {
+      "rebalances": 12,
+      "pnl_std": 0.10953,
+      "pnl_mean": 9e-05
+    },
+    {
+      "rebalances": 24,
+      "pnl_std": 0.07888,
+      "pnl_mean": 7e-05
+    },
+    {
+      "rebalances": 78,
+      "pnl_std": 0.04439,
+      "pnl_mean": 0.0001
+    },
+    {
+      "rebalances": 390,
+      "pnl_std": 0.02016,
+      "pnl_mean": -1e-05
+    }
+  ]
+}
