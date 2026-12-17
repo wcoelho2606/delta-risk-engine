@@ -222,10 +222,10 @@
 
     /* Volume + Delta Profile */
     .profile-rows { display: flex; flex-direction: column; gap: 5px; font-size: 0.74rem; font-family: ui-monospace, monospace; }
-    .prof-head { display: grid; grid-template-columns: 56px 1fr 78px; color: var(--muted); font-size: 0.68rem; padding-bottom: 3px; border-bottom: 1px solid var(--border); }
+    .prof-head { display: grid; grid-template-columns: 78px 1fr 78px; color: var(--muted); font-size: 0.68rem; padding-bottom: 3px; border-bottom: 1px solid var(--border); }
     .prof-row {
       display: grid;
-      grid-template-columns: 56px 1fr 78px;
+      grid-template-columns: 78px 1fr 78px;
       align-items: center;
       padding: 3px 5px;
       border-radius: 5px;
@@ -293,8 +293,9 @@
 
       <div class="header-controls">
         <select id="assetSelect">
+          <option value="WING27">WING27 / WIN$ (Mini Índice B3)</option>
+          <option value="WINZ26">WINZ26 (Contrato Anterior)</option>
           <option value="SIM_S100_K100">ATIVO Simulação S0=K=100</option>
-          <option value="WINZ26">WINZ26 / Mini Índice B3</option>
           <option value="XAUUSD">XAUUSD (Ouro Spot)</option>
           <option value="EURUSD">EURUSD</option>
         </select>
@@ -332,12 +333,12 @@
           <div class="field">
             <div class="field-top"><span>Preço Spot (S)</span><strong id="lblSpot">100.00</strong></div>
             <input id="rngSpot" type="range" min="94" max="106" step="0.25" value="100" />
-            <div class="scale-hint"><span>94.0 (OTM)</span><span>100.0 (ATM)</span><span>106.0 (ITM)</span></div>
+            <div class="scale-hint"><span id="hintLow">94.0 (OTM)</span><span id="hintMid">100.0 (ATM)</span><span id="hintHigh">106.0 (ITM)</span></div>
           </div>
 
           <div class="field">
             <div class="field-top"><span>Strike (K)</span><strong id="lblStrike">100.00</strong></div>
-            <input id="numStrike" type="number" step="0.5" value="100" />
+            <input id="numStrike" type="number" step="5" value="100" />
           </div>
 
           <div class="mini-box">
@@ -524,9 +525,9 @@
     let rebalBarChart = null;
 
     let logs = [
-      { time: "10:14:22", asset: "WINZ26 / Mini Índice B3", price: "99.75", mny: "0.9975", flow: "+48%", gamma: "0.081", decision: "SINAL APROVADO", cls: "tag-ok" },
+      { time: "10:14:22", asset: "WING27 / WIN$", price: "168425", mny: "1.0000", flow: "+48%", gamma: "0.081", decision: "SINAL APROVADO", cls: "tag-ok" },
       { time: "10:42:05", asset: "SIM S0=K=100", price: "100.00", mny: "1.0000", flow: "+35%", gamma: "0.157", decision: "CONFIRMAÇÃO EXTRA", cls: "tag-warn" },
-      { time: "11:08:41", asset: "WINZ26 / Mini Índice B3", price: "100.25", mny: "1.0025", flow: "-62%", gamma: "0.351", decision: "REDUZIR EXPOSIÇÃO", cls: "tag-red" },
+      { time: "11:08:41", asset: "WING27 / WIN$", price: "168650", mny: "1.0013", flow: "-62%", gamma: "0.351", decision: "REDUZIR EXPOSIÇÃO", cls: "tag-red" },
       { time: "11:21:19", asset: "XAUUSD (Ouro Spot)", price: "102.50", mny: "1.0250", flow: "-28%", gamma: "0.094", decision: "SINAL APROVADO", cls: "tag-ok" }
     ];
 
@@ -628,15 +629,22 @@
       ]
     ];
 
+    function formatPriceDisplay(val) {
+      const num = Number(val);
+      if (Math.abs(num) >= 1000 && Number.isInteger(num)) return String(num);
+      return num.toFixed(2);
+    }
+
     function renderProfile(spot, hvnMult, flowVal) {
+      const step = spot >= 1000 ? 150 : 0.50;
       const rows = [
-        { p: (spot + 1.50).toFixed(2), w: 26, d: "+14%", pos: true, hvn: false },
-        { p: (spot + 1.00).toFixed(2), w: 46, d: "+22%", pos: true, hvn: false },
-        { p: (spot + 0.50).toFixed(2), w: 38, d: "-12%", pos: false, hvn: false },
-        { p: spot.toFixed(2), w: 88, d: `${flowVal >= 0 ? "+" : ""}${flowVal}%`, pos: flowVal >= 0, hvn: true },
-        { p: (spot - 0.50).toFixed(2), w: 62, d: "-34%", pos: false, hvn: false },
-        { p: (spot - 1.00).toFixed(2), w: 54, d: "-52%", pos: false, hvn: false },
-        { p: (spot - 1.50).toFixed(2), w: 28, d: "+18%", pos: true, hvn: false }
+        { p: formatPriceDisplay(spot + step * 3), w: 26, d: "+14%", pos: true, hvn: false },
+        { p: formatPriceDisplay(spot + step * 2), w: 46, d: "+22%", pos: true, hvn: false },
+        { p: formatPriceDisplay(spot + step), w: 38, d: "-12%", pos: false, hvn: false },
+        { p: formatPriceDisplay(spot), w: 88, d: `${flowVal >= 0 ? "+" : ""}${flowVal}%`, pos: flowVal >= 0, hvn: true },
+        { p: formatPriceDisplay(spot - step), w: 62, d: "-34%", pos: false, hvn: false },
+        { p: formatPriceDisplay(spot - step * 2), w: 54, d: "-52%", pos: false, hvn: false },
+        { p: formatPriceDisplay(spot - step * 3), w: 28, d: "+18%", pos: true, hvn: false }
       ];
       document.getElementById("hvnBadge").textContent = `HVN ${hvnMult.toFixed(1)}×`;
       document.getElementById("profileContainer").innerHTML = `
@@ -762,11 +770,34 @@
       `).join("");
     }
 
+    function syncSpotSliderRange(strike) {
+      const rngSpot = document.getElementById("rngSpot");
+      if (strike >= 1000) {
+        const minP = Math.round(strike * 0.96);
+        const maxP = Math.round(strike * 1.04);
+        rngSpot.min = String(minP);
+        rngSpot.max = String(maxP);
+        rngSpot.step = "5";
+        document.getElementById("hintLow").textContent = `${minP} (OTM)`;
+        document.getElementById("hintMid").textContent = `${Math.round(strike)} (ATM)`;
+        document.getElementById("hintHigh").textContent = `${maxP} (ITM)`;
+      } else {
+        rngSpot.min = "94";
+        rngSpot.max = "106";
+        rngSpot.step = "0.25";
+        document.getElementById("hintLow").textContent = "94.0 (OTM)";
+        document.getElementById("hintMid").textContent = "100.0 (ATM)";
+        document.getElementById("hintHigh").textContent = "106.0 (ITM)";
+      }
+    }
+
     function renderAll() {
       const sigma = Number(document.getElementById("rngSigma").value);
       const tau = Number(document.getElementById("rngTau").value);
-      const spot = Number(document.getElementById("rngSpot").value);
       const strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+      syncSpotSliderRange(strike);
+
+      const spot = Number(document.getElementById("rngSpot").value);
       const rebal = Number(document.getElementById("selRebal").value);
       const absType = document.getElementById("selAbs").value;
       const flowVal = Number(document.getElementById("rngDeltaFlow").value);
@@ -774,9 +805,9 @@
 
       document.getElementById("lblSigma").textContent = `${(sigma * 100).toFixed(1)}% (${sigma.toFixed(2)})`;
       document.getElementById("lblTau").textContent = `${tau} ${tau === 1 ? "dia" : "dias"}`;
-      document.getElementById("lblSpot").textContent = spot.toFixed(2);
-      document.getElementById("lblStrike").textContent = strike.toFixed(2);
-      document.getElementById("strikeTag").textContent = `K = ${strike.toFixed(1)}`;
+      document.getElementById("lblSpot").textContent = formatPriceDisplay(spot);
+      document.getElementById("lblStrike").textContent = formatPriceDisplay(strike);
+      document.getElementById("strikeTag").textContent = `K = ${formatPriceDisplay(strike)}`;
       document.getElementById("lblDeltaFlow").textContent = `${flowVal >= 0 ? "+" : ""}${flowVal}%`;
       document.getElementById("lblDeltaFlow").style.color = flowVal >= 0 ? "var(--green)" : "var(--red)";
       document.getElementById("lblHvnMult").textContent = `${hvnMult.toFixed(1)}×`;
@@ -791,7 +822,6 @@
       const fRow = getFlowRow(absType, flowVal);
       const cellCfg = matrixDef[fRow.row][gReg.col];
 
-      // Nearest bucket from JSON for current tau
       const tauKey = tau >= 12 ? "tau_18" : (tau <= 3 ? "tau_1" : "tau_5");
       const blk = simData?.by_tau?.[tauKey];
       let baseStd = 0.14660;
@@ -844,8 +874,9 @@
 
     document.getElementById("btnSimSignal").addEventListener("click", () => {
       const assetMap = {
-        SIM_S100_K100: "SIM S0=K=100",
+        WING27: "WING27 / WIN$",
         WINZ26: "WINZ26 / Mini Índice B3",
+        SIM_S100_K100: "SIM S0=K=100",
         XAUUSD: "XAUUSD (Ouro Spot)",
         EURUSD: "EURUSD"
       };
@@ -866,7 +897,7 @@
       logs.unshift({
         time: new Date().toLocaleTimeString("pt-BR"),
         asset: assetMap[assetKey] || assetKey,
-        price: spot.toFixed(2),
+        price: formatPriceDisplay(spot),
         mny: mny.toFixed(4),
         flow: `${flowVal >= 0 ? "+" : ""}${flowVal}%`,
         gamma: g.gamma.toFixed(3),
@@ -901,10 +932,12 @@
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lines.length === 0) return;
 
-        const strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+        let strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
         const tau = Number(document.getElementById("rngTau").value);
         const sigma = Number(document.getElementById("rngSigma").value);
         const imported = [];
+        let lastIndexPrice = null;
+        let lastAssetCode = null;
 
         for (let idx = 0; idx < lines.length; idx++) {
           const line = lines[idx];
@@ -920,11 +953,18 @@
 
           if (Number.isNaN(precoNum)) continue;
 
-          const mny = (precoNum > 50 && precoNum < 150)
-            ? (precoNum / strike)
-            : (1 + ((precoNum - strike) / Math.max(strike, 1)) * 0.01);
-          const bsPrice = (precoNum > 50 && precoNum < 150) ? precoNum : strike;
-          const g = bsMetrics(Math.max(0.01, bsPrice), strike, tau, sigma);
+          if (precoNum > 1000) {
+            lastIndexPrice = precoNum;
+            lastAssetCode = ativo || "WING27 / WIN$";
+            if (strike < 1000) {
+              strike = Math.round(precoNum);
+              document.getElementById("numStrike").value = String(strike);
+              syncSpotSliderRange(strike);
+            }
+          }
+
+          const mny = precoNum / strike;
+          const g = bsMetrics(Math.max(0.01, precoNum), strike, tau, sigma);
           const gReg = getGammaRegime(tau, mny);
           const absMapped = statusAbs.includes("BUY") ? "BUY_ABS" : (statusAbs.includes("SELL") ? "SELL_ABS" : "NEUTRAL");
           const fRow = getFlowRow(absMapped, Number.isNaN(deltaNum) ? 0 : deltaNum);
@@ -933,16 +973,17 @@
           const timeOnly = horario.includes(" ") ? horario.split(" ").pop() : horario;
           imported.push({
             time: timeOnly || new Date().toLocaleTimeString("pt-BR"),
-            asset: ativo || "MT5",
-            price: precoNum.toFixed(2),
+            asset: ativo || "WING27 / WIN$",
+            price: formatPriceDisplay(precoNum),
             mny: mny.toFixed(4),
-            flow: `${(Number.isNaN(deltaNum) ? 0 : deltaNum) >= 0 ? "+" : ""}${(Number.isNaN(deltaNum) ? 0 : deltaNum).toFixed(0)}%`,
+            flow: `${(Number.isNaN(deltaNum) ? 0 : deltaNum) >= 0 ? "+" : ""}${(Number.isNaN(deltaNum) ? 0 : deltaNum).toFixed(1)}%`,
             gamma: g.gamma.toFixed(3),
             decision: cellCfg.title,
             cls: cellCfg.cls,
             _absMapped: absMapped,
             _deltaNum: Number.isNaN(deltaNum) ? 0 : deltaNum,
-            _hvnNum: Number.isNaN(hvnNum) ? 1.8 : hvnNum
+            _hvnNum: Number.isNaN(hvnNum) ? 1.8 : hvnNum,
+            _precoNum: precoNum
           });
         }
 
@@ -953,6 +994,14 @@
           document.getElementById("rngDeltaFlow").value = String(clampedFlow);
           const clampedHvn = Math.max(1.0, Math.min(3.0, Number(latest._hvnNum.toFixed(1))));
           document.getElementById("rngHvnMult").value = String(clampedHvn);
+
+          if (lastIndexPrice !== null) {
+            document.getElementById("rngSpot").value = String(Math.round(lastIndexPrice));
+            const selAsset = document.getElementById("assetSelect");
+            if (lastAssetCode && (lastAssetCode.includes("WIN") || lastAssetCode.includes("G27"))) {
+              selAsset.value = "WING27";
+            }
+          }
 
           logs = [...imported.reverse(), ...logs];
           renderAll();
