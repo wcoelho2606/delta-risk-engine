@@ -287,7 +287,7 @@
         <div class="brand-icon">Δ</div>
         <div>
           <h1>Unified Delta Intelligence — <span class="accent">Fluxo MT5 × Risco de Hedging</span></h1>
-          <p>Camada 1: Black-Scholes / Monte Carlo (GitHub Actions JSON) • Camada 2: VolumeDeltaAbsorption (MT5)</p>
+          <p>Camada 1: Black-Scholes / Monte Carlo (GitHub Actions JSON) • Camada 2: Supabase M1 Auto-Sync</p>
         </div>
       </div>
 
@@ -300,8 +300,9 @@
           <option value="EURUSD">EURUSD</option>
         </select>
         <span id="jsonBadge" class="pill warn">Carregando JSON...</span>
+        <span id="liveBadge" class="pill">Auto M1: aguardando...</span>
         <span id="updBadge" class="pill">Atualizado: —</span>
-        <button id="reloadJsonBtn" type="button">Atualizar JSON</button>
+        <button id="reloadJsonBtn" type="button">Atualizar Agora</button>
         <span id="topDecisionBadge" class="pill warn">● ATENÇÃO — CONFIRMAÇÃO EXTRA</span>
       </div>
     </header>
@@ -362,7 +363,7 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">Indicador MT5 (Order Flow)</span>
-            <span class="pill ok" style="padding:2px 8px;font-size:0.66rem;">TICK REAL</span>
+            <span class="pill ok" style="padding:2px 8px;font-size:0.66rem;">AUTO M1</span>
           </div>
 
           <div class="field">
@@ -484,7 +485,7 @@
           <div class="card-head">
             <div>
               <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Log de Coleta — Sinais do Indicador MT5</div>
-              <div class="card-sub">Registro estruturado para validação estatística e tomada de decisão</div>
+              <div class="card-sub">Sincronização automática em M1 via Supabase + apoio manual por CSV</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span id="logCountPill" class="pill">4 registros</span>
@@ -517,6 +518,10 @@
 
   <script>
     const JSON_URL = "https://raw.githubusercontent.com/wcoelho2606/delta-risk-engine/main/data/simulation_risk.json";
+    const SUPABASE_URL = "https://mnnjdxtqurcamyjbxbnz.supabase.co";
+    const SUPABASE_ANON_KEY = "COLE_AQUI_SUA_ANON_KEY";
+    const AUTO_POLL_MS = 10000;
+
     const R_FREE = 0.02;
     const DT = 1 / 252;
 
@@ -860,6 +865,121 @@
       renderLog();
     }
 
+    function ingestSignalRows(rawRows) {
+      let strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+      const tau = Number(document.getElementById("rngTau").value);
+      const sigma = Number(document.getElementById("rngSigma").value);
+      const existingKeys = new Set(logs.map(l => `${l.time}|${l.asset}|${l.price}`));
+
+      const added = [];
+      let lastIndexPrice = null;
+      let lastAssetCode = null;
+      let latestMeta = null;
+
+      for (const r of rawRows) {
+        const precoNum = parseFloat(String(r.preco).replace(",", "."));
+        const deltaNum = parseFloat(String(r.delta_pct).replace("%", "").replace(",", "."));
+        const hvnNum = parseFloat(String(r.hvn_mult ?? "1.8").replace(",", "."));
+        if (Number.isNaN(precoNum)) continue;
+
+        if (precoNum > 1000) {
+          lastIndexPrice = precoNum;
+          lastAssetCode = r.ativo || "WING27 / WIN$";
+          if (strike < 1000) {
+            strike = Math.round(precoNum);
+            document.getElementById("numStrike").value = String(strike);
+            syncSpotSliderRange(strike);
+          }
+        }
+
+        const mny = precoNum / strike;
+        const g = bsMetrics(Math.max(0.01, precoNum), strike, tau, sigma);
+        const gReg = getGammaRegime(tau, mny);
+        const statusAbs = String(r.status_abs || "");
+        const absMapped = statusAbs.includes("BUY") ? "BUY_ABS" : (statusAbs.includes("SELL") ? "SELL_ABS" : "NEUTRAL");
+        const fRow = getFlowRow(absMapped, Number.isNaN(deltaNum) ? 0 : deltaNum);
+        const cellCfg = matrixDef[fRow.row][gReg.col];
+
+        const horarioStr = String(r.horario || "");
+        const timeOnly = horarioStr.includes(" ") ? horarioStr.split(" ").pop() : (horarioStr || new Date().toLocaleTimeString("pt-BR"));
+        const ativoStr = String(r.ativo || "WING27 / WIN$");
+        const precoFmt = formatPriceDisplay(precoNum);
+        const dedupKey = `${timeOnly}|${ativoStr}|${precoFmt}`;
+
+        latestMeta = {
+          _absMapped: absMapped,
+          _deltaNum: Number.isNaN(deltaNum) ? 0 : deltaNum,
+          _hvnNum: Number.isNaN(hvnNum) ? 1.8 : hvnNum
+        };
+
+        if (!existingKeys.has(dedupKey)) {
+          existingKeys.add(dedupKey);
+          added.push({
+            time: timeOnly,
+            asset: ativoStr,
+            price: precoFmt,
+            mny: mny.toFixed(4),
+            flow: `${(Number.isNaN(deltaNum) ? 0 : deltaNum) >= 0 ? "+" : ""}${(Number.isNaN(deltaNum) ? 0 : deltaNum).toFixed(1)}%`,
+            gamma: g.gamma.toFixed(3),
+            decision: cellCfg.title,
+            cls: cellCfg.cls
+          });
+        }
+      }
+
+      if (latestMeta) {
+        document.getElementById("selAbs").value = latestMeta._absMapped;
+        const clampedFlow = Math.max(-100, Math.min(100, Math.round(latestMeta._deltaNum)));
+        document.getElementById("rngDeltaFlow").value = String(clampedFlow);
+        const clampedHvn = Math.max(1.0, Math.min(3.0, Number(latestMeta._hvnNum.toFixed(1))));
+        document.getElementById("rngHvnMult").value = String(clampedHvn);
+      }
+
+      if (lastIndexPrice !== null) {
+        document.getElementById("rngSpot").value = String(Math.round(lastIndexPrice));
+        const selAsset = document.getElementById("assetSelect");
+        if (lastAssetCode && (lastAssetCode.includes("WIN") || lastAssetCode.includes("G27"))) {
+          selAsset.value = "WING27";
+        }
+      }
+
+      if (added.length > 0) {
+        logs = [...added.reverse(), ...logs];
+        renderAll();
+      } else if (latestMeta) {
+        renderAll();
+      }
+    }
+
+    async function pollSupabaseSignals() {
+      const liveBadge = document.getElementById("liveBadge");
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "COLE_AQUI_SUA_ANON_KEY") {
+        liveBadge.className = "pill warn";
+        liveBadge.textContent = "Auto M1: configure chave anon";
+        return;
+      }
+      try {
+        const endpoint = `${SUPABASE_URL}/rest/v1/mt5_delta_signals?select=horario,ativo,timeframe,preco,status_abs,delta_pct,hvn_mult,decisao_mt5&order=id.desc&limit=25`;
+        const resp = await fetch(endpoint, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          cache: "no-store"
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = await resp.json();
+        liveBadge.className = "pill ok";
+        liveBadge.textContent = `Auto M1: ativo (${new Date().toLocaleTimeString("pt-BR")})`;
+        if (Array.isArray(rows) && rows.length > 0) {
+          ingestSignalRows(rows.slice().reverse());
+        }
+      } catch (err) {
+        liveBadge.className = "pill danger";
+        liveBadge.textContent = "Auto M1: erro sync";
+      }
+    }
+
     document.querySelectorAll(".tau-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("rngTau").value = btn.dataset.tau;
@@ -870,7 +990,10 @@
     ["assetSelect", "rngSigma", "rngTau", "rngSpot", "numStrike", "selRebal", "selAbs", "rngDeltaFlow", "rngHvnMult"]
       .forEach(id => document.getElementById(id).addEventListener("input", renderAll));
 
-    document.getElementById("reloadJsonBtn").addEventListener("click", loadSimJson);
+    document.getElementById("reloadJsonBtn").addEventListener("click", async () => {
+      await loadSimJson();
+      await pollSupabaseSignals();
+    });
 
     document.getElementById("btnSimSignal").addEventListener("click", () => {
       const assetMap = {
@@ -932,86 +1055,27 @@
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lines.length === 0) return;
 
-        let strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
-        const tau = Number(document.getElementById("rngTau").value);
-        const sigma = Number(document.getElementById("rngSigma").value);
-        const imported = [];
-        let lastIndexPrice = null;
-        let lastAssetCode = null;
-
+        const parsed = [];
         for (let idx = 0; idx < lines.length; idx++) {
           const line = lines[idx];
           const sep = line.includes(";") ? ";" : ",";
           const cols = line.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
           if (idx === 0 && cols[0].toLowerCase() === "horario") continue;
           if (cols.length < 6) continue;
-
-          const [horario, ativo, _tf, precoStr, statusAbs, deltaStr, hvnStr] = cols;
-          const precoNum = parseFloat(precoStr.replace(",", "."));
-          const deltaNum = parseFloat(deltaStr.replace("%", "").replace(",", "."));
-          const hvnNum = parseFloat((hvnStr || "1.8").replace(",", "."));
-
-          if (Number.isNaN(precoNum)) continue;
-
-          if (precoNum > 1000) {
-            lastIndexPrice = precoNum;
-            lastAssetCode = ativo || "WING27 / WIN$";
-            if (strike < 1000) {
-              strike = Math.round(precoNum);
-              document.getElementById("numStrike").value = String(strike);
-              syncSpotSliderRange(strike);
-            }
-          }
-
-          const mny = precoNum / strike;
-          const g = bsMetrics(Math.max(0.01, precoNum), strike, tau, sigma);
-          const gReg = getGammaRegime(tau, mny);
-          const absMapped = statusAbs.includes("BUY") ? "BUY_ABS" : (statusAbs.includes("SELL") ? "SELL_ABS" : "NEUTRAL");
-          const fRow = getFlowRow(absMapped, Number.isNaN(deltaNum) ? 0 : deltaNum);
-          const cellCfg = matrixDef[fRow.row][gReg.col];
-
-          const timeOnly = horario.includes(" ") ? horario.split(" ").pop() : horario;
-          imported.push({
-            time: timeOnly || new Date().toLocaleTimeString("pt-BR"),
-            asset: ativo || "WING27 / WIN$",
-            price: formatPriceDisplay(precoNum),
-            mny: mny.toFixed(4),
-            flow: `${(Number.isNaN(deltaNum) ? 0 : deltaNum) >= 0 ? "+" : ""}${(Number.isNaN(deltaNum) ? 0 : deltaNum).toFixed(1)}%`,
-            gamma: g.gamma.toFixed(3),
-            decision: cellCfg.title,
-            cls: cellCfg.cls,
-            _absMapped: absMapped,
-            _deltaNum: Number.isNaN(deltaNum) ? 0 : deltaNum,
-            _hvnNum: Number.isNaN(hvnNum) ? 1.8 : hvnNum,
-            _precoNum: precoNum
-          });
+          const [horario, ativo, timeframe, preco, status_abs, delta_pct, hvn_mult, decisao_mt5] = cols;
+          parsed.push({ horario, ativo, timeframe, preco, status_abs, delta_pct, hvn_mult, decisao_mt5 });
         }
-
-        if (imported.length > 0) {
-          const latest = imported[imported.length - 1];
-          document.getElementById("selAbs").value = latest._absMapped;
-          const clampedFlow = Math.max(-100, Math.min(100, Math.round(latest._deltaNum)));
-          document.getElementById("rngDeltaFlow").value = String(clampedFlow);
-          const clampedHvn = Math.max(1.0, Math.min(3.0, Number(latest._hvnNum.toFixed(1))));
-          document.getElementById("rngHvnMult").value = String(clampedHvn);
-
-          if (lastIndexPrice !== null) {
-            document.getElementById("rngSpot").value = String(Math.round(lastIndexPrice));
-            const selAsset = document.getElementById("assetSelect");
-            if (lastAssetCode && (lastAssetCode.includes("WIN") || lastAssetCode.includes("G27"))) {
-              selAsset.value = "WING27";
-            }
-          }
-
-          logs = [...imported.reverse(), ...logs];
-          renderAll();
-        }
+        if (parsed.length > 0) ingestSignalRows(parsed);
         ev.target.value = "";
       };
       reader.readAsText(file);
     });
 
-    loadSimJson();
+    (async () => {
+      await loadSimJson();
+      await pollSupabaseSignals();
+      setInterval(pollSupabaseSignals, AUTO_POLL_MS);
+    })();
   </script>
 </body>
 </html>
