@@ -485,8 +485,10 @@
               <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Log de Coleta — Sinais do Indicador MT5</div>
               <div class="card-sub">Registro estruturado para validação estatística e tomada de decisão</div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span id="logCountPill" class="pill">4 registros</span>
+              <input id="mt5CsvInput" type="file" accept=".csv,text/csv" style="display:none;" />
+              <button id="importMt5CsvBtn" type="button" class="secondary">Importar CSV MT5</button>
               <button id="exportCsvBtn" type="button" class="secondary">Exportar CSV</button>
             </div>
           </div>
@@ -884,6 +886,80 @@
       a.download = "log_sinais_mt5_delta.csv";
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importMt5CsvBtn").addEventListener("click", () => {
+      document.getElementById("mt5CsvInput").click();
+    });
+
+    document.getElementById("mt5CsvInput").addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target?.result || "");
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) return;
+
+        const strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+        const tau = Number(document.getElementById("rngTau").value);
+        const sigma = Number(document.getElementById("rngSigma").value);
+        const imported = [];
+
+        for (let idx = 0; idx < lines.length; idx++) {
+          const line = lines[idx];
+          const sep = line.includes(";") ? ";" : ",";
+          const cols = line.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+          if (idx === 0 && cols[0].toLowerCase() === "horario") continue;
+          if (cols.length < 6) continue;
+
+          const [horario, ativo, _tf, precoStr, statusAbs, deltaStr, hvnStr] = cols;
+          const precoNum = parseFloat(precoStr.replace(",", "."));
+          const deltaNum = parseFloat(deltaStr.replace("%", "").replace(",", "."));
+          const hvnNum = parseFloat((hvnStr || "1.8").replace(",", "."));
+
+          if (Number.isNaN(precoNum)) continue;
+
+          const mny = (precoNum > 50 && precoNum < 150)
+            ? (precoNum / strike)
+            : (1 + ((precoNum - strike) / Math.max(strike, 1)) * 0.01);
+          const bsPrice = (precoNum > 50 && precoNum < 150) ? precoNum : strike;
+          const g = bsMetrics(Math.max(0.01, bsPrice), strike, tau, sigma);
+          const gReg = getGammaRegime(tau, mny);
+          const absMapped = statusAbs.includes("BUY") ? "BUY_ABS" : (statusAbs.includes("SELL") ? "SELL_ABS" : "NEUTRAL");
+          const fRow = getFlowRow(absMapped, Number.isNaN(deltaNum) ? 0 : deltaNum);
+          const cellCfg = matrixDef[fRow.row][gReg.col];
+
+          const timeOnly = horario.includes(" ") ? horario.split(" ").pop() : horario;
+          imported.push({
+            time: timeOnly || new Date().toLocaleTimeString("pt-BR"),
+            asset: ativo || "MT5",
+            price: precoNum.toFixed(2),
+            mny: mny.toFixed(4),
+            flow: `${(Number.isNaN(deltaNum) ? 0 : deltaNum) >= 0 ? "+" : ""}${(Number.isNaN(deltaNum) ? 0 : deltaNum).toFixed(0)}%`,
+            gamma: g.gamma.toFixed(3),
+            decision: cellCfg.title,
+            cls: cellCfg.cls,
+            _absMapped: absMapped,
+            _deltaNum: Number.isNaN(deltaNum) ? 0 : deltaNum,
+            _hvnNum: Number.isNaN(hvnNum) ? 1.8 : hvnNum
+          });
+        }
+
+        if (imported.length > 0) {
+          const latest = imported[imported.length - 1];
+          document.getElementById("selAbs").value = latest._absMapped;
+          const clampedFlow = Math.max(-100, Math.min(100, Math.round(latest._deltaNum)));
+          document.getElementById("rngDeltaFlow").value = String(clampedFlow);
+          const clampedHvn = Math.max(1.0, Math.min(3.0, Number(latest._hvnNum.toFixed(1))));
+          document.getElementById("rngHvnMult").value = String(clampedHvn);
+
+          logs = [...imported.reverse(), ...logs];
+          renderAll();
+        }
+        ev.target.value = "";
+      };
+      reader.readAsText(file);
     });
 
     loadSimJson();
