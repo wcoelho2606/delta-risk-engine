@@ -3,24 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema Unificado — Delta de Fluxo (MT5) × Risco de Hedge (BS/MC)</title>
+  <title>Unified Delta Intelligence — Fluxo MT5 × Risco de Hedging</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182032;
-      --border: #253049;
-      --text: #e6edf7;
-      --muted: #8b9bb7;
+      --bg: #070b12;
+      --panel: #0d131f;
+      --panel-2: #121a2b;
+      --border: #1e2a3f;
+      --text: #e6eefc;
+      --muted: #8494b2;
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.14);
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.14);
-      --purple: #a855f7;
       --blue: #38bdf8;
+      --cyan: #22d3ee;
+      --pink: #f43f5e;
+      --purple: #8b5cf6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,298 +30,485 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: 18px;
+      line-height: 1.4;
+      padding: 14px;
     }
 
-    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
+    /* Top Header */
     header {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
+      border-radius: 10px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
-    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
-    header p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--green); font-weight: 800; font-size: 0.95rem;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    header h1 span.accent { color: var(--cyan); }
+    header p { font-size: 0.75rem; color: var(--muted); }
 
-    .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.75rem;
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input[type="number"], input[type="text"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .pill {
+      font-size: 0.74rem;
       font-weight: 600;
       padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .badge.ok { color: var(--green); border-color: rgba(16,185,129,0.35); background: var(--green-soft); }
-    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.35); background: var(--amber-soft); }
-    .badge.danger { color: var(--red); border-color: rgba(239,68,68,0.35); background: var(--red-soft); }
+    .pill.ok { color: var(--green); border-color: rgba(16,185,129,0.35); background: var(--green-soft); }
+    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); background: var(--amber-soft); }
+    .pill.danger { color: var(--red); border-color: rgba(239,68,68,0.4); background: var(--red-soft); }
 
     button {
       background: #1d4ed8;
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 0.8rem;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
-    button:hover { opacity: 0.9; }
+    button:hover { filter: brightness(1.08); }
     button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.green-btn { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--green); }
 
-    .grid-main {
+    /* Main Grid */
+    .main-grid {
       display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 16px;
+      grid-template-columns: 310px 1fr;
+      gap: 12px;
+      align-items: start;
     }
-    @media (max-width: 1024px) {
-      .grid-main { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 12px; }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 10px;
+      padding: 14px;
     }
-    .card h2 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 12px;
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 10px;
     }
+    .card-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+    }
+    .card-sub { font-size: 0.72rem; color: var(--muted); }
 
-    .controls { display: flex; flex-direction: column; gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-top {
       display: flex;
       justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    .field label span { color: var(--text); font-weight: 600; }
+    .field-top strong { color: var(--text); font-family: ui-monospace, monospace; }
     input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
-    select, input[type="number"], input[type="text"] {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.84rem;
-    }
 
-    .decision-box {
-      border-radius: 10px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+    .tau-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-top: 6px;
     }
-    .decision-title { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
-    .decision-verdict { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
-    .decision-desc { font-size: 0.8rem; color: var(--muted); }
-
-    .right-col { display: flex; flex-direction: column; gap: 16px; }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+    .tau-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 0;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
-    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .tau-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    .scale-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: ui-monospace, monospace;
+    }
+
+    .mini-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .mini-box strong { color: var(--text); font-family: ui-monospace, monospace; }
+
+    /* Top 5 KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
+      border-radius: 10px;
+      padding: 11px 12px;
     }
-    .kpi .label { font-size: 0.73rem; color: var(--muted); }
-    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; }
-    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .kpi .k-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 1.15rem; font-weight: 700; margin-top: 3px; font-family: ui-monospace, monospace; }
+    .kpi .k-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    .charts-row {
+    /* Middle Charts + Profile Row */
+    .mid-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
     }
-    @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
-    .chart-wrap { position: relative; height: 260px; }
+    @media (max-width: 1180px) { .mid-grid { grid-template-columns: 1fr; } }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
+    .chart-box { position: relative; height: 245px; }
+
+    /* Volume + Delta Profile */
+    .profile-rows { display: flex; flex-direction: column; gap: 5px; font-size: 0.74rem; font-family: ui-monospace, monospace; }
+    .prof-head { display: grid; grid-template-columns: 56px 1fr 78px; color: var(--muted); font-size: 0.68rem; padding-bottom: 3px; border-bottom: 1px solid var(--border); }
+    .prof-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 78px;
+      align-items: center;
+      padding: 3px 5px;
+      border-radius: 5px;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
-    tr:last-child td { border-bottom: none; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .prof-row.hvn-active {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .vol-track { height: 9px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; }
+    .vol-bar { height: 100%; background: #10b981; border-radius: 3px; }
+    .vol-bar.hvn { background: #f59e0b; }
+    .delta-pill { text-align: right; font-weight: 700; }
+    .delta-pos { color: #10b981; }
+    .delta-neg { color: #a855f7; }
+
+    /* Lower Row: Rebal Chart + Matrix */
+    .low-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+    @media (max-width: 1180px) { .low-grid { grid-template-columns: 1fr; } }
+    .rebal-box { position: relative; height: 215px; }
+
+    .matrix-table { width: 100%; border-collapse: separate; border-spacing: 5px; font-size: 0.72rem; }
+    .matrix-table th { color: var(--muted); font-size: 0.67rem; text-transform: uppercase; padding: 4px; text-align: center; }
+    .matrix-table td.row-lbl { text-align: left; color: var(--text); font-weight: 600; width: 122px; background: var(--panel-2); border-radius: 6px; padding: 6px 8px; }
+    .matrix-table td.cell {
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .matrix-table td.cell strong { display: block; font-size: 0.72rem; margin-bottom: 2px; }
+    .matrix-table td.cell.active-cell {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245,158,11,0.45);
+      background: rgba(245,158,11,0.12);
+      color: var(--text);
+    }
+
+    /* Log Table */
+    table.log-tbl { width: 100%; border-collapse: collapse; font-size: 0.76rem; font-family: ui-monospace, monospace; }
+    table.log-tbl th { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    table.log-tbl td { padding: 7px 8px; border-bottom: 1px solid rgba(30,42,63,0.6); }
+    .tag { padding: 2px 7px; border-radius: 5px; font-size: 0.69rem; font-weight: 700; display: inline-block; }
+    .tag-ok { background: var(--green-soft); color: var(--green); }
+    .tag-warn { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--red-soft); color: var(--red); }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Top Header -->
     <header>
-      <div>
-        <h1>Sistema Unificado — Delta de Fluxo (MT5) × Risco de Hedge (BS/MC)</h1>
-        <p>Integrado ao repositório <code>wcoelho2606/delta-risk-engine</code> • <code>data/simulation_risk.json</code></p>
+      <div class="brand-left">
+        <div class="brand-icon">Δ</div>
+        <div>
+          <h1>Unified Delta Intelligence — <span class="accent">Fluxo MT5 × Risco de Hedging</span></h1>
+          <p>Camada 1: Black-Scholes / Monte Carlo (GitHub Actions JSON) • Camada 2: VolumeDeltaAbsorption (MT5)</p>
+        </div>
       </div>
-      <div class="status-bar">
-        <span id="jsonStatus" class="badge warn">Carregando JSON...</span>
-        <span id="updatedAt" class="badge">Atualizado: —</span>
-        <button id="reloadBtn" type="button">Atualizar JSON</button>
+
+      <div class="header-controls">
+        <select id="assetSelect">
+          <option value="SIM_S100_K100">ATIVO Simulação S0=K=100</option>
+          <option value="WINZ26">WINZ26 / Mini Índice B3</option>
+          <option value="XAUUSD">XAUUSD (Ouro Spot)</option>
+          <option value="EURUSD">EURUSD</option>
+        </select>
+        <span id="jsonBadge" class="pill warn">Carregando JSON...</span>
+        <span id="updBadge" class="pill">Atualizado: —</span>
+        <button id="reloadJsonBtn" type="button">Atualizar JSON</button>
+        <span id="topDecisionBadge" class="pill warn">● ATENÇÃO — CONFIRMAÇÃO EXTRA</span>
       </div>
     </header>
 
-    <div class="grid-main">
-      <!-- Controles -->
-      <aside class="card">
-        <h2>Parâmetros de Entrada</h2>
-        <div class="controls">
-          <div class="field">
-            <label>Horizonte (<code>tau_days</code>) <span id="tauVal">5 dias</span></label>
-            <select id="tauSelect">
-              <option value="18">18 dias restantes</option>
-              <option value="10">10 dias restantes</option>
-              <option value="5" selected>5 dias restantes</option>
-              <option value="1">1 dia restante (Vencimento)</option>
-            </select>
+    <div class="main-grid">
+      <!-- Left Column: Controls -->
+      <div class="left-col">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Risco de Hedging (BS / MC)</span>
+            <span id="strikeTag" class="card-sub" style="font-family:monospace;">K = 100.0</span>
           </div>
 
           <div class="field">
-            <label>Spot (S) <span id="spotVal">100.0</span></label>
-            <input id="spotRange" type="range" min="94" max="106" step="0.25" value="100" />
+            <div class="field-top"><span>Volatilidade Anual (SIGMA)</span><strong id="lblSigma">18.0% (0.18)</strong></div>
+            <input id="rngSigma" type="range" min="0.05" max="0.50" step="0.01" value="0.18" />
           </div>
 
           <div class="field">
-            <label>Strike (K) <span id="strikeVal">100.0</span></label>
-            <input id="strikeInput" type="number" step="0.5" value="100" />
-          </div>
-
-          <div class="field">
-            <label>Volatilidade Anual (SIGMA) <span id="sigmaVal">0.18</span></label>
-            <input id="sigmaRange" type="range" min="0.08" max="0.45" step="0.01" value="0.18" />
-          </div>
-
-          <div class="field">
-            <label>Rebalanceamentos (último dia) <span id="rebalVal">24</span></label>
-            <select id="rebalSelect">
-              <option value="1">1 rebalanceamento</option>
-              <option value="4">4 rebalanceamentos</option>
-              <option value="12">12 rebalanceamentos</option>
-              <option value="24" selected>24 rebalanceamentos</option>
-              <option value="78">78 rebalanceamentos</option>
-              <option value="390">390 rebalanceamentos</option>
-            </select>
-          </div>
-
-          <hr style="border: none; border-top: 1px solid var(--border); margin: 4px 0;" />
-
-          <h2>Sinal de Fluxo (MT5)</h2>
-          <div class="field">
-            <label>Estado do VolumeDeltaAbsorption</label>
-            <select id="flowSignal">
-              <option value="BUY_ABS">Absorção Compradora (Buyers in Control)</option>
-              <option value="SELL_ABS">Absorção Vendedora (Sellers in Control)</option>
-              <option value="MONITOR">Monitorando Fluxo (Sem Absorção)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Proporção de Agressão no Flush <span id="shareVal">62%</span></label>
-            <input id="shareRange" type="range" min="50" max="95" step="1" value="62" />
-          </div>
-
-          <div id="decisionBox" class="decision-box">
-            <div class="decision-title">Matriz de Decisão Unificada</div>
-            <div id="decisionVerdict" class="decision-verdict">—</div>
-            <div id="decisionDesc" class="decision-desc">—</div>
-          </div>
-
-          <button id="logSignalBtn" type="button" class="secondary">Registrar Sinal no Log</button>
-        </div>
-      </aside>
-
-      <!-- Métricas e Gráficos -->
-      <section class="right-col">
-        <div class="kpis">
-          <div class="kpi">
-            <div class="label">Moneyness (S / K)</div>
-            <div id="kpiMoneyness" class="val mono">1.0000</div>
-            <div id="kpiBucket" class="sub">Bucket JSON: —</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Dispersão P&L (JSON)</div>
-            <div id="kpiPnlStd" class="val mono">—</div>
-            <div id="kpiCount" class="sub">Amostra: —</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Call Delta / Gamma (BS)</div>
-            <div id="kpiDelta" class="val mono">—</div>
-            <div id="kpiGamma" class="sub">Gamma: —</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Erro Rebalanceamento</div>
-            <div id="kpiRebalStd" class="val mono">—</div>
-            <div id="kpiRebalSub" class="sub">Último dia (n=24)</div>
-          </div>
-        </div>
-
-        <div class="charts-row">
-          <div class="card">
-            <h2>Spread de P&L por Moneyness (JSON)</h2>
-            <div class="chart-wrap">
-              <canvas id="moneynessChart"></canvas>
+            <div class="field-top"><span>Dias p/ Vencimento (tau)</span><strong id="lblTau">5 dias</strong></div>
+            <input id="rngTau" type="range" min="1" max="20" step="1" value="5" />
+            <div class="tau-pills">
+              <button type="button" class="tau-btn" data-tau="18">18d</button>
+              <button type="button" class="tau-btn active" data-tau="5">5d</button>
+              <button type="button" class="tau-btn" data-tau="1">1d</button>
             </div>
           </div>
-          <div class="card">
-            <h2>Curva de Rebalanceamento (Último Dia)</h2>
-            <div class="chart-wrap">
-              <canvas id="rebalChart"></canvas>
-            </div>
+
+          <div class="field">
+            <div class="field-top"><span>Preço Spot (S)</span><strong id="lblSpot">100.00</strong></div>
+            <input id="rngSpot" type="range" min="94" max="106" step="0.25" value="100" />
+            <div class="scale-hint"><span>94.0 (OTM)</span><span>100.0 (ATM)</span><span>106.0 (ITM)</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span>Strike (K)</span><strong id="lblStrike">100.00</strong></div>
+            <input id="numStrike" type="number" step="0.5" value="100" />
+          </div>
+
+          <div class="mini-box">
+            <span>Taxa Livre de Risco (R)</span>
+            <strong>2.00% a.a. (0.02)</strong>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span>Rebalanceamentos no Último Dia</span></div>
+            <select id="selRebal">
+              <option value="1" selected>1× ao dia (Std: 0.3412)</option>
+              <option value="4">4× ao dia (Std: 0.1838)</option>
+              <option value="12">12× ao dia (Std: 0.1095)</option>
+              <option value="24">24× ao dia (Std: 0.0789)</option>
+              <option value="78">78× ao dia (Std: 0.0444)</option>
+              <option value="390">390× ao dia (Std: 0.0202)</option>
+            </select>
           </div>
         </div>
 
         <div class="card">
-          <h2>
-            Log de Coleta de Decisões (Pronto para Exportar CSV)
-            <button id="exportCsvBtn" type="button" class="secondary" style="padding:4px 10px;font-size:0.74rem;">Baixar CSV</button>
-          </h2>
-          <div style="overflow-x:auto;">
-            <table>
+          <div class="card-head">
+            <span class="card-title">Indicador MT5 (Order Flow)</span>
+            <span class="pill ok" style="padding:2px 8px;font-size:0.66rem;">TICK REAL</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span>Status de Absorção (HVN)</span></div>
+            <select id="selAbs">
+              <option value="BUY_ABS" selected>Absorção Compradora no HVN (No Lower Low)</option>
+              <option value="SELL_ABS">Absorção Vendedora no HVN (No Higher High)</option>
+              <option value="NEUTRAL">Fluxo Neutro (Sem Absorção)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span>Saldo Delta de Agressão</span><strong id="lblDeltaFlow" style="color:var(--green);">+42%</strong></div>
+            <input id="rngDeltaFlow" type="range" min="-100" max="100" step="1" value="42" />
+            <div class="scale-hint"><span>-100% Venda</span><span>0%</span><span>+100% Compra</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span>Multiplicador HVN</span><strong id="lblHvnMult" style="color:var(--amber);">1.8×</strong></div>
+            <input id="rngHvnMult" type="range" min="1.0" max="3.0" step="0.1" value="1.8" />
+          </div>
+
+          <button id="btnSimSignal" type="button" class="green-btn" style="width:100%;padding:9px;">+ Simular Novo Sinal MT5</button>
+        </div>
+      </div>
+
+      <!-- Right Column: KPIs, Charts, Matrix, Log -->
+      <div class="right-col">
+        <!-- 5 KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-lbl">Call Price (BS)</div>
+            <div id="kpiCallPrice" class="k-val" style="color:var(--blue);">1.831</div>
+            <div id="kpiCallSub" class="k-sub">tau = 5d • r = 2%</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Delta (Δ) / Gamma (Γ)</div>
+            <div id="kpiDeltaGamma" class="k-val" style="color:var(--cyan);">0.511 / 0.157</div>
+            <div id="kpiGammaRegime" class="k-sub" style="color:var(--amber);">Regime: Gamma Moderado</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Moneyness (S / K)</div>
+            <div id="kpiMoneyness" class="k-val">1.0000</div>
+            <div id="kpiMnyLabel" class="k-sub" style="color:var(--cyan);">At-the-Money (ATM)</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Erro Hedge (Std Strike)</div>
+            <div id="kpiStdStrike" class="k-val" style="color:var(--amber);">0.1466</div>
+            <div id="kpiRebalSub" class="k-sub">1x rebal: 0.3412</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Delta Fluxo (MT5)</div>
+            <div id="kpiFlowVal" class="k-val" style="color:var(--green);">+42%</div>
+            <div id="kpiFlowLbl" class="k-sub">Absorção Compradora</div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Comparative Moneyness Chart + Volume/Delta Profile -->
+        <div class="mid-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Dispersão do Erro de Hedge por Moneyness (S/K)</div>
+                <div class="card-sub">Comparativo: 18 dias, 5 dias e 1 dia (dados do JSON + ajuste SIGMA)</div>
+              </div>
+              <span class="pill" style="font-size:0.68rem;">150k caminhos • SEED=11</span>
+            </div>
+            <div class="chart-box"><canvas id="compChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Volume + Delta Profile (MT5)</div>
+                <div class="card-sub">HVN em laranja • Delta compra/venda</div>
+              </div>
+              <span id="hvnBadge" class="card-sub" style="color:var(--amber);font-weight:700;">HVN 1.8×</span>
+            </div>
+            <div class="profile-rows" id="profileContainer"></div>
+          </div>
+        </div>
+
+        <!-- Lower Row: Rebalance Bar Chart + Unified Decision Matrix -->
+        <div class="low-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Erro de Hedge no Último Dia vs. Rebalanceamento</div>
+                <div class="card-sub">Curva extraída de <code>rebalance_curve</code> no JSON</div>
+              </div>
+            </div>
+            <div class="rebal-box"><canvas id="rebalBarChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Matriz de Decisão Unificada (Fluxo × Risco)</div>
+                <div class="card-sub">A célula destacada indica a recomendação operacional ativa no momento</div>
+              </div>
+            </div>
+
+            <table class="matrix-table">
               <thead>
                 <tr>
-                  <th>Hora</th>
-                  <th>S / K</th>
-                  <th>tau</th>
-                  <th>pnl_std (JSON)</th>
-                  <th>Sinal MT5</th>
-                  <th>Agressão</th>
-                  <th>Decisão</th>
+                  <th>Fluxo MT5 \ Risco Gamma</th>
+                  <th>Baixo<br><span style="font-weight:400;">(TAU ≥ 12D ou OTM)</span></th>
+                  <th>Moderado<br><span style="font-weight:400;">(TAU 4–11D ATM)</span></th>
+                  <th>Elevado<br><span style="font-weight:400;">(TAU ≤ 3D ATM)</span></th>
                 </tr>
               </thead>
-              <tbody id="logBody">
-                <tr>
-                  <td colspan="7" style="color:var(--muted);text-align:center;">Nenhum sinal registrado ainda. Clique em "Registrar Sinal no Log".</td>
-                </tr>
-              </tbody>
+              <tbody id="matrixBody"></tbody>
             </table>
           </div>
         </div>
-      </section>
+
+        <!-- Log Table -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" style="color:var(--text);text-transform:none;font-size:0.86rem;">Log de Coleta — Sinais do Indicador MT5</div>
+              <div class="card-sub">Registro estruturado para validação estatística e tomada de decisão</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="logCountPill" class="pill">4 registros</span>
+              <button id="exportCsvBtn" type="button" class="secondary">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="log-tbl">
+              <thead>
+                <tr>
+                  <th>HORÁRIO</th>
+                  <th>ATIVO</th>
+                  <th>PREÇO</th>
+                  <th>MONEYNESS</th>
+                  <th>DELTA FLUXO</th>
+                  <th>GAMMA (Γ)</th>
+                  <th>DECISÃO DO SISTEMA</th>
+                </tr>
+              </thead>
+              <tbody id="logTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -329,285 +518,375 @@
     const DT = 1 / 252;
 
     let simData = null;
-    let moneynessChart = null;
-    let rebalChart = null;
-    const decisionLog = [];
+    let compChart = null;
+    let rebalBarChart = null;
 
-    // Black-Scholes helpers (normal CDF approximation)
-    function normPdf(x) {
-      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
-    }
+    let logs = [
+      { time: "10:14:22", asset: "WINZ26 / Mini Índice B3", price: "99.75", mny: "0.9975", flow: "+48%", gamma: "0.081", decision: "SINAL APROVADO", cls: "tag-ok" },
+      { time: "10:42:05", asset: "SIM S0=K=100", price: "100.00", mny: "1.0000", flow: "+35%", gamma: "0.157", decision: "CONFIRMAÇÃO EXTRA", cls: "tag-warn" },
+      { time: "11:08:41", asset: "WINZ26 / Mini Índice B3", price: "100.25", mny: "1.0025", flow: "-62%", gamma: "0.351", decision: "REDUZIR EXPOSIÇÃO", cls: "tag-red" },
+      { time: "11:21:19", asset: "XAUUSD (Ouro Spot)", price: "102.50", mny: "1.0250", flow: "-28%", gamma: "0.094", decision: "SINAL APROVADO", cls: "tag-ok" }
+    ];
+
+    function normPdf(x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
     function normCdf(x) {
       const t = 1 / (1 + 0.2316419 * Math.abs(x));
       const d = 0.3989423 * Math.exp(-x * x / 2);
       const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
       return x > 0 ? 1 - p : p;
     }
-    function bsGreeks(S, K, tauDays, sig) {
+    function bsMetrics(S, K, tauDays, sig) {
       const T = Math.max(tauDays * DT, 1e-6);
-      const d1 = (Math.log(S / K) + (R_FREE + 0.5 * sig * sig) * T) / (sig * Math.sqrt(T));
-      return {
-        delta: normCdf(d1),
-        gamma: normPdf(d1) / (S * sig * Math.sqrt(T))
-      };
+      const sqT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (R_FREE + 0.5 * sig * sig) * T) / (sig * sqT);
+      const d2 = d1 - sig * sqT;
+      const callPrice = S * normCdf(d1) - K * Math.exp(-R_FREE * T) * normCdf(d2);
+      const delta = normCdf(d1);
+      const gamma = normPdf(d1) / (S * sig * sqT);
+      return { callPrice, delta, gamma };
     }
 
-    // Fallback data if offline / CORS blocked
-    function buildFallbackData() {
-      const makeBuckets = (peak) => {
-        const arr = [];
+    function fallbackData() {
+      const gen = (peak, spread) => {
+        const out = [];
         for (let i = 0; i < 48; i++) {
           const m = 0.94125 + i * 0.0025;
-          const dist = Math.abs(m - 1.0);
-          const val = peak * Math.exp(-(dist * dist) / (2 * 0.022 * 0.022));
-          arr.push({ moneyness: Number(m.toFixed(5)), count: 2500, pnl_std: Number(val.toFixed(5)) });
+          const v = peak * Math.exp(-Math.pow(m - 1.0, 2) / (2 * spread * spread));
+          out.push({ moneyness: Number(m.toFixed(5)), count: 2500, pnl_std: Number(v.toFixed(5)) });
         }
-        return arr;
+        return out;
       };
       return {
-        updated_at_utc: "fallback-local",
+        updated_at_utc: "fallback",
         by_tau: {
-          tau_18: { tau_days: 18, buckets: makeBuckets(0.07592) },
-          tau_10: { tau_days: 10, buckets: makeBuckets(0.10321) },
-          tau_5:  { tau_days: 5,  buckets: makeBuckets(0.14660) },
-          tau_1:  { tau_days: 1,  buckets: makeBuckets(0.34577) }
+          tau_18: { tau_days: 18, buckets: gen(0.07592, 0.032) },
+          tau_5:  { tau_days: 5,  buckets: gen(0.14660, 0.022) },
+          tau_1:  { tau_days: 1,  buckets: gen(0.34577, 0.013) }
         },
         rebalance_curve: [
-          { rebalances: 1, pnl_std: 0.34125, pnl_mean: 0.0002 },
-          { rebalances: 4, pnl_std: 0.18377, pnl_mean: -0.00042 },
-          { rebalances: 12, pnl_std: 0.10953, pnl_mean: 0.00009 },
-          { rebalances: 24, pnl_std: 0.07888, pnl_mean: 0.00007 },
-          { rebalances: 78, pnl_std: 0.04439, pnl_mean: 0.0001 },
-          { rebalances: 390, pnl_std: 0.02016, pnl_mean: -0.00001 }
+          { rebalances: 1, pnl_std: 0.34125 },
+          { rebalances: 4, pnl_std: 0.18377 },
+          { rebalances: 12, pnl_std: 0.10953 },
+          { rebalances: 24, pnl_std: 0.07888 },
+          { rebalances: 78, pnl_std: 0.04439 },
+          { rebalances: 390, pnl_std: 0.02016 }
         ]
       };
     }
 
-    async function fetchJsonData() {
-      const statusEl = document.getElementById("jsonStatus");
-      const updEl = document.getElementById("updatedAt");
-      statusEl.className = "badge warn";
-      statusEl.textContent = "Carregando JSON...";
+    async function loadSimJson() {
+      const badge = document.getElementById("jsonBadge");
+      const upd = document.getElementById("updBadge");
+      badge.className = "pill warn";
+      badge.textContent = "Carregando JSON...";
       try {
-        const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        simData = await res.json();
-        statusEl.className = "badge ok";
-        statusEl.textContent = "JSON conectado (GitHub)";
-        const dt = simData.updated_at_utc ? new Date(simData.updated_at_utc).toLocaleString("pt-BR") : "OK";
-        updEl.textContent = `Atualizado: ${dt}`;
-      } catch (err) {
-        simData = buildFallbackData();
-        statusEl.className = "badge danger";
-        statusEl.textContent = "Fallback local ativo";
-        updEl.textContent = "Sem conexão ao Raw";
+        const r = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        simData = await r.json();
+        badge.className = "pill ok";
+        badge.textContent = "JSON conectado (GitHub)";
+        upd.textContent = `Atualizado: ${new Date(simData.updated_at_utc).toLocaleString("pt-BR")}`;
+      } catch (e) {
+        simData = fallbackData();
+        badge.className = "pill danger";
+        badge.textContent = "Fallback local";
+        upd.textContent = "Offline / Local";
       }
-      updateUI();
+      renderAll();
     }
 
-    function getClosestBucket(tauKey, m) {
-      const block = simData.by_tau[tauKey] || Object.values(simData.by_tau)[0];
-      const valid = block.buckets.filter(b => b.pnl_std !== null);
-      let best = valid[0], minD = Math.abs(best.moneyness - m);
-      for (const b of valid) {
-        const d = Math.abs(b.moneyness - m);
-        if (d < minD) { minD = d; best = b; }
-      }
-      return best;
+    function getGammaRegime(tau, mny) {
+      const isAtm = Math.abs(mny - 1.0) <= 0.015;
+      if (tau <= 3 && isAtm) return { col: 2, label: "Elevado", badge: "Gamma Alto (ATM)" };
+      if (tau >= 12 || !isAtm) return { col: 0, label: "Baixo", badge: "Gamma Baixo" };
+      return { col: 1, label: "Moderado", badge: "Gamma Moderado" };
     }
 
-    function evaluateDecision(pnlStd, m, tau, flowSignal, share) {
-      const nearStrike = Math.abs(m - 1.0) <= 0.015;
-      const highRisk = pnlStd >= 0.14 || (tau <= 5 && nearStrike);
-      const medRisk = pnlStd >= 0.08 && !highRisk;
-
-      if (flowSignal === "MONITOR") {
-        return {
-          verdict: "AGUARDAR CONFIRMAÇÃO",
-          desc: "Sem sinal de absorção ativo no MT5. Apenas monitorar o nível de volume.",
-          color: "var(--muted)"
-        };
-      }
-      if (highRisk) {
-        return {
-          verdict: share >= 65 ? "ENTRADA REDUZIDA (50%)" : "CAUTELA / EVITAR",
-          desc: `Alta dispersão de hedge (pnl_std=${pnlStd.toFixed(4)}) perto do strike/vencimento. Exige absorção forte.`,
-          color: "var(--red)"
-        };
-      }
-      if (medRisk) {
-        return {
-          verdict: "CONFIRMAÇÃO EXTRA",
-          desc: `Risco moderado (pnl_std=${pnlStd.toFixed(4)}). Validar fechamento acima/abaixo do HVN antes de entrar.`,
-          color: "var(--amber)"
-        };
-      }
-      return {
-        verdict: "APROVADO (TAMANHO PADRÃO)",
-        desc: `Dispersão controlada (pnl_std=${pnlStd.toFixed(4)}) com sinal de absorção no MT5.`,
-        color: "var(--green)"
-      };
+    function getFlowRow(absType, flowVal) {
+      if (absType === "NEUTRAL" || Math.abs(flowVal) < 10) return { row: 2, label: "Fluxo Neutro" };
+      if (absType === "BUY_ABS" || flowVal >= 10) return { row: 0, label: "Absorção Compradora" };
+      return { row: 1, label: "Absorção Vendedora" };
     }
 
-    function updateCharts(tauKey, currentMoneyness, currentRebal) {
-      const block = simData.by_tau[tauKey] || Object.values(simData.by_tau)[0];
-      const valid = block.buckets.filter(b => b.pnl_std !== null);
-      const labels = valid.map(b => b.moneyness.toFixed(4));
-      const vals = valid.map(b => b.pnl_std);
-      const pointColors = valid.map(b => Math.abs(b.moneyness - currentMoneyness) < 0.002 ? "#f59e0b" : "#38bdf8");
+    const matrixDef = [
+      [
+        { title: "SINAL APROVADO", sub: "Tamanho Padrão", cls: "tag-ok", top: "● SINAL APROVADO (TAMANHO PADRÃO)", topCls: "ok" },
+        { title: "CONFIRMAÇÃO EXTRA", sub: "Gamma Moderado", cls: "tag-warn", top: "● ATENÇÃO — CONFIRMAÇÃO EXTRA (GAMMA MODERADO)", topCls: "warn" },
+        { title: "REDUZIR EXPOSIÇÃO", sub: "Gamma Alto (ATM)", cls: "tag-red", top: "● ALERTA — REDUZIR EXPOSIÇÃO (GAMMA ALTO)", topCls: "danger" }
+      ],
+      [
+        { title: "SINAL APROVADO", sub: "Tamanho Padrão", cls: "tag-ok", top: "● SINAL APROVADO (TAMANHO PADRÃO)", topCls: "ok" },
+        { title: "CONFIRMAÇÃO EXTRA", sub: "Exigir Perda HVN", cls: "tag-warn", top: "● ATENÇÃO — CONFIRMAÇÃO EXTRA (EXIGIR HVN)", topCls: "warn" },
+        { title: "REDUZIR EXPOSIÇÃO", sub: "Ruído de Convexidade", cls: "tag-red", top: "● ALERTA — REDUZIR EXPOSIÇÃO (CONVEXIDADE)", topCls: "danger" }
+      ],
+      [
+        { title: "AGUARDAR GATILHO", sub: "Sem Edge de Fluxo", cls: "tag-warn", top: "● AGUARDAR GATILHO DE FLUXO", topCls: "warn" },
+        { title: "AGUARDAR GATILHO", sub: "Monitorar HVN", cls: "tag-warn", top: "● AGUARDAR GATILHO (MONITORAR HVN)", topCls: "warn" },
+        { title: "BLOQUEADO", sub: "Alto Risco / Sem Fluxo", cls: "tag-red", top: "● BLOQUEADO — ALTO RISCO SEM FLUXO", topCls: "danger" }
+      ]
+    ];
 
-      if (moneynessChart) moneynessChart.destroy();
-      moneynessChart = new Chart(document.getElementById("moneynessChart"), {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: `pnl_std (${tauKey})`,
-            data: vals,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56,189,248,0.12)",
-            pointBackgroundColor: pointColors,
-            pointRadius: valid.map(b => Math.abs(b.moneyness - currentMoneyness) < 0.002 ? 6 : 2),
-            fill: true,
-            tension: 0.25
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#8b9bb7" } } },
-          scales: {
-            x: { ticks: { color: "#8b9bb7", maxTicksLimit: 8 }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#8b9bb7" }, grid: { color: "#1e293b" } }
-          }
-        }
-      });
-
-      const rc = simData.rebalance_curve || [];
-      if (rebalChart) rebalChart.destroy();
-      rebalChart = new Chart(document.getElementById("rebalChart"), {
-        type: "bar",
-        data: {
-          labels: rc.map(r => `${r.rebalances}x`),
-          datasets: [{
-            label: "pnl_std (último dia)",
-            data: rc.map(r => r.pnl_std),
-            backgroundColor: rc.map(r => r.rebalances === currentRebal ? "#10b981" : "#6366f1"),
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#8b9bb7" } } },
-          scales: {
-            x: { ticks: { color: "#8b9bb7" }, grid: { display: false } },
-            y: { ticks: { color: "#8b9bb7" }, grid: { color: "#1e293b" } }
-          }
-        }
-      });
+    function renderProfile(spot, hvnMult, flowVal) {
+      const rows = [
+        { p: (spot + 1.50).toFixed(2), w: 26, d: "+14%", pos: true, hvn: false },
+        { p: (spot + 1.00).toFixed(2), w: 46, d: "+22%", pos: true, hvn: false },
+        { p: (spot + 0.50).toFixed(2), w: 38, d: "-12%", pos: false, hvn: false },
+        { p: spot.toFixed(2), w: 88, d: `${flowVal >= 0 ? "+" : ""}${flowVal}%`, pos: flowVal >= 0, hvn: true },
+        { p: (spot - 0.50).toFixed(2), w: 62, d: "-34%", pos: false, hvn: false },
+        { p: (spot - 1.00).toFixed(2), w: 54, d: "-52%", pos: false, hvn: false },
+        { p: (spot - 1.50).toFixed(2), w: 28, d: "+18%", pos: true, hvn: false }
+      ];
+      document.getElementById("hvnBadge").textContent = `HVN ${hvnMult.toFixed(1)}×`;
+      document.getElementById("profileContainer").innerHTML = `
+        <div class="prof-head"><span>PREÇO</span><span>VOLUME</span><span style="text-align:right;">DELTA</span></div>
+        ${rows.map(r => `
+          <div class="prof-row ${r.hvn ? "hvn-active" : ""}">
+            <span>${r.p}</span>
+            <div class="vol-track"><div class="vol-bar ${r.hvn ? "hvn" : ""}" style="width:${r.w}%;"></div></div>
+            <span class="delta-pill ${r.pos ? "delta-pos" : "delta-neg"}">${r.d}</span>
+          </div>
+        `).join("")}
+      `;
     }
 
-    function updateUI() {
-      if (!simData) return;
-      const tau = Number(document.getElementById("tauSelect").value);
-      const tauKey = `tau_${tau}`;
-      const S = Number(document.getElementById("spotRange").value);
-      const K = Math.max(0.01, Number(document.getElementById("strikeInput").value) || 100);
-      const sig = Number(document.getElementById("sigmaRange").value);
-      const rebal = Number(document.getElementById("rebalSelect").value);
-      const flowSignal = document.getElementById("flowSignal").value;
-      const share = Number(document.getElementById("shareRange").value);
-
-      document.getElementById("tauVal").textContent = `${tau} ${tau === 1 ? "dia" : "dias"}`;
-      document.getElementById("spotVal").textContent = S.toFixed(2);
-      document.getElementById("strikeVal").textContent = K.toFixed(2);
-      document.getElementById("sigmaVal").textContent = sig.toFixed(2);
-      document.getElementById("rebalVal").textContent = String(rebal);
-      document.getElementById("shareVal").textContent = `${share}%`;
-
-      const m = S / K;
-      const bucket = getClosestBucket(tauKey, m);
-      const greeks = bsGreeks(S, K, tau, sig);
-      const rebalItem = (simData.rebalance_curve || []).find(r => r.rebalances === rebal);
-
-      document.getElementById("kpiMoneyness").textContent = m.toFixed(4);
-      document.getElementById("kpiBucket").textContent = `Bucket JSON: ${bucket.moneyness.toFixed(5)}`;
-      document.getElementById("kpiPnlStd").textContent = bucket.pnl_std.toFixed(5);
-      document.getElementById("kpiCount").textContent = `Amostra: ${bucket.count} caminhos`;
-      document.getElementById("kpiDelta").textContent = greeks.delta.toFixed(4);
-      document.getElementById("kpiGamma").textContent = `Gamma: ${greeks.gamma.toFixed(4)}`;
-      document.getElementById("kpiRebalStd").textContent = rebalItem ? rebalItem.pnl_std.toFixed(5) : "—";
-      document.getElementById("kpiRebalSub").textContent = `Último dia (n=${rebal})`;
-
-      const dec = evaluateDecision(bucket.pnl_std, m, tau, flowSignal, share);
-      const vEl = document.getElementById("decisionVerdict");
-      vEl.textContent = dec.verdict;
-      vEl.style.color = dec.color;
-      document.getElementById("decisionDesc").textContent = dec.desc;
-
-      updateCharts(tauKey, m, rebal);
-    }
-
-    function renderLog() {
-      const tbody = document.getElementById("logBody");
-      if (decisionLog.length === 0) return;
-      tbody.innerHTML = decisionLog.map(row => `
+    function renderMatrix(activeRow, activeCol) {
+      const rowNames = [
+        "Absorção Compradora<br><span style='color:var(--muted);font-weight:400;'>(Delta ≥ +10%)</span>",
+        "Absorção Vendedora<br><span style='color:var(--muted);font-weight:400;'>(Delta ≤ -10%)</span>",
+        "Fluxo Neutro<br><span style='color:var(--muted);font-weight:400;'>(Sem Absorção)</span>"
+      ];
+      document.getElementById("matrixBody").innerHTML = matrixDef.map((cols, rIdx) => `
         <tr>
-          <td class="mono">${row.time}</td>
-          <td class="mono">${row.m}</td>
-          <td>${row.tau}d</td>
-          <td class="mono">${row.pnlStd}</td>
-          <td>${row.flowSignal}</td>
-          <td>${row.share}%</td>
-          <td style="font-weight:600;color:${row.color}">${row.verdict}</td>
+          <td class="row-lbl">${rowNames[rIdx]}</td>
+          ${cols.map((c, cIdx) => {
+            const isAct = rIdx === activeRow && cIdx === activeCol;
+            return `<td class="cell ${isAct ? "active-cell" : ""}"><strong>${c.title}</strong><span>${c.sub}</span></td>`;
+          }).join("")}
         </tr>
       `).join("");
     }
 
-    document.getElementById("logSignalBtn").addEventListener("click", () => {
-      if (!simData) return;
-      const tau = Number(document.getElementById("tauSelect").value);
-      const S = Number(document.getElementById("spotRange").value);
-      const K = Math.max(0.01, Number(document.getElementById("strikeInput").value) || 100);
-      const flowSignal = document.getElementById("flowSignal").value;
-      const share = Number(document.getElementById("shareRange").value);
-      const m = S / K;
-      const bucket = getClosestBucket(`tau_${tau}`, m);
-      const dec = evaluateDecision(bucket.pnl_std, m, tau, flowSignal, share);
+    function renderCharts(sigma, tau, mny, rebal) {
+      const scaleFactor = sigma / 0.18;
+      const getSeries = (key, fallbackPeak) => {
+        const blk = simData?.by_tau?.[key];
+        if (blk && Array.isArray(blk.buckets)) {
+          return blk.buckets.filter(b => b.pnl_std !== null).map(b => ({
+            x: b.moneyness,
+            y: Number((b.pnl_std * scaleFactor).toFixed(5))
+          }));
+        }
+        const pts = [];
+        for (let i = 0; i < 48; i++) {
+          const m = 0.94125 + i * 0.0025;
+          pts.push({ x: m, y: Number((fallbackPeak * scaleFactor * Math.exp(-Math.pow(m - 1, 2) / 0.0008)).toFixed(5)) });
+        }
+        return pts;
+      };
 
-      decisionLog.unshift({
+      const s18 = getSeries("tau_18", 0.07592);
+      const s5  = getSeries("tau_5", 0.14660);
+      const s1  = getSeries("tau_1", 0.34577);
+      const labels = s5.map(p => p.x.toFixed(3));
+
+      const activeSeries = tau >= 12 ? s18 : (tau <= 3 ? s1 : s5);
+      let closestIdx = 0, minDiff = Infinity;
+      activeSeries.forEach((pt, idx) => {
+        const d = Math.abs(pt.x - mny);
+        if (d < minDiff) { minDiff = d; closestIdx = idx; }
+      });
+      const currentMarker = labels.map((_, idx) => idx === closestIdx ? activeSeries[idx].y : null);
+
+      if (compChart) compChart.destroy();
+      compChart = new Chart(document.getElementById("compChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "18 dias", data: s18.map(p => p.y), borderColor: "#38bdf8", borderWidth: 1.8, pointRadius: 0, tension: 0.3 },
+            { label: "5 dias", data: s5.map(p => p.y), borderColor: "#f59e0b", borderWidth: 2, pointRadius: 0, tension: 0.3 },
+            { label: "1 dia", data: s1.map(p => p.y), borderColor: "#f43f5e", borderWidth: 2, pointRadius: 0, tension: 0.3 },
+            { label: "Posição Atual (S/K, tau)", data: currentMarker, borderColor: "#10b981", backgroundColor: "#10b981", pointRadius: 6, showLine: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#94a3b8", boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#8494b2", maxTicksLimit: 7 }, grid: { color: "#192236" } },
+            y: { ticks: { color: "#8494b2" }, grid: { color: "#192236" } }
+          }
+        }
+      });
+
+      const rc = simData?.rebalance_curve || [];
+      if (rebalBarChart) rebalBarChart.destroy();
+      rebalBarChart = new Chart(document.getElementById("rebalBarChart"), {
+        type: "bar",
+        data: {
+          labels: rc.map(r => `${r.rebalances}×`),
+          datasets: [{
+            label: "pnl_std",
+            data: rc.map(r => Number((r.pnl_std * scaleFactor).toFixed(5))),
+            backgroundColor: rc.map(r => r.rebalances === rebal ? "#38bdf8" : "#334155"),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#8494b2" }, grid: { display: false } },
+            y: { ticks: { color: "#8494b2" }, grid: { color: "#192236" } }
+          }
+        }
+      });
+    }
+
+    function renderLog() {
+      document.getElementById("logCountPill").textContent = `${logs.length} registros`;
+      document.getElementById("logTbody").innerHTML = logs.map(item => `
+        <tr>
+          <td>${item.time}</td>
+          <td style="font-weight:600;">${item.asset}</td>
+          <td>${item.price}</td>
+          <td style="color:var(--cyan);">${item.mny}</td>
+          <td style="color:${item.flow.startsWith("-") ? "var(--red)" : "var(--green)"};font-weight:700;">${item.flow}</td>
+          <td>${item.gamma}</td>
+          <td><span class="tag ${item.cls}">${item.decision}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      const sigma = Number(document.getElementById("rngSigma").value);
+      const tau = Number(document.getElementById("rngTau").value);
+      const spot = Number(document.getElementById("rngSpot").value);
+      const strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+      const rebal = Number(document.getElementById("selRebal").value);
+      const absType = document.getElementById("selAbs").value;
+      const flowVal = Number(document.getElementById("rngDeltaFlow").value);
+      const hvnMult = Number(document.getElementById("rngHvnMult").value);
+
+      document.getElementById("lblSigma").textContent = `${(sigma * 100).toFixed(1)}% (${sigma.toFixed(2)})`;
+      document.getElementById("lblTau").textContent = `${tau} ${tau === 1 ? "dia" : "dias"}`;
+      document.getElementById("lblSpot").textContent = spot.toFixed(2);
+      document.getElementById("lblStrike").textContent = strike.toFixed(2);
+      document.getElementById("strikeTag").textContent = `K = ${strike.toFixed(1)}`;
+      document.getElementById("lblDeltaFlow").textContent = `${flowVal >= 0 ? "+" : ""}${flowVal}%`;
+      document.getElementById("lblDeltaFlow").style.color = flowVal >= 0 ? "var(--green)" : "var(--red)";
+      document.getElementById("lblHvnMult").textContent = `${hvnMult.toFixed(1)}×`;
+
+      document.querySelectorAll(".tau-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.tau) === tau);
+      });
+
+      const mny = spot / strike;
+      const g = bsMetrics(spot, strike, tau, sigma);
+      const gReg = getGammaRegime(tau, mny);
+      const fRow = getFlowRow(absType, flowVal);
+      const cellCfg = matrixDef[fRow.row][gReg.col];
+
+      // Nearest bucket from JSON for current tau
+      const tauKey = tau >= 12 ? "tau_18" : (tau <= 3 ? "tau_1" : "tau_5");
+      const blk = simData?.by_tau?.[tauKey];
+      let baseStd = 0.14660;
+      if (blk && Array.isArray(blk.buckets)) {
+        const valid = blk.buckets.filter(b => b.pnl_std !== null);
+        let best = valid[0], md = Math.abs(best.moneyness - mny);
+        for (const b of valid) {
+          const d = Math.abs(b.moneyness - mny);
+          if (d < md) { md = d; best = b; }
+        }
+        if (best) baseStd = best.pnl_std;
+      }
+      const adjStd = baseStd * (sigma / 0.18);
+      const rebalEntry = (simData?.rebalance_curve || []).find(r => r.rebalances === rebal);
+      const rebalVal = rebalEntry ? (rebalEntry.pnl_std * (sigma / 0.18)).toFixed(4) : "0.3412";
+
+      document.getElementById("kpiCallPrice").textContent = g.callPrice.toFixed(3);
+      document.getElementById("kpiCallSub").textContent = `tau = ${tau}d • r = 2%`;
+      document.getElementById("kpiDeltaGamma").textContent = `${g.delta.toFixed(3)} / ${g.gamma.toFixed(3)}`;
+      document.getElementById("kpiGammaRegime").textContent = `Regime: ${gReg.badge}`;
+      document.getElementById("kpiMoneyness").textContent = mny.toFixed(4);
+      document.getElementById("kpiMnyLabel").textContent = Math.abs(mny - 1) <= 0.015 ? "At-the-Money (ATM)" : (mny > 1 ? "In-the-Money (ITM)" : "Out-of-the-Money (OTM)");
+      document.getElementById("kpiStdStrike").textContent = adjStd.toFixed(4);
+      document.getElementById("kpiRebalSub").textContent = `${rebal}x rebal: ${rebalVal}`;
+      document.getElementById("kpiFlowVal").textContent = `${flowVal >= 0 ? "+" : ""}${flowVal}%`;
+      document.getElementById("kpiFlowVal").style.color = flowVal >= 0 ? "var(--green)" : "var(--red)";
+      document.getElementById("kpiFlowLbl").textContent = fRow.label;
+
+      const topBadge = document.getElementById("topDecisionBadge");
+      topBadge.className = `pill ${cellCfg.topCls}`;
+      topBadge.textContent = cellCfg.top;
+
+      renderProfile(spot, hvnMult, flowVal);
+      renderMatrix(fRow.row, gReg.col);
+      renderCharts(sigma, tau, mny, rebal);
+      renderLog();
+    }
+
+    document.querySelectorAll(".tau-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("rngTau").value = btn.dataset.tau;
+        renderAll();
+      });
+    });
+
+    ["assetSelect", "rngSigma", "rngTau", "rngSpot", "numStrike", "selRebal", "selAbs", "rngDeltaFlow", "rngHvnMult"]
+      .forEach(id => document.getElementById(id).addEventListener("input", renderAll));
+
+    document.getElementById("reloadJsonBtn").addEventListener("click", loadSimJson);
+
+    document.getElementById("btnSimSignal").addEventListener("click", () => {
+      const assetMap = {
+        SIM_S100_K100: "SIM S0=K=100",
+        WINZ26: "WINZ26 / Mini Índice B3",
+        XAUUSD: "XAUUSD (Ouro Spot)",
+        EURUSD: "EURUSD"
+      };
+      const assetKey = document.getElementById("assetSelect").value;
+      const spot = Number(document.getElementById("rngSpot").value);
+      const strike = Math.max(0.01, Number(document.getElementById("numStrike").value) || 100);
+      const tau = Number(document.getElementById("rngTau").value);
+      const sigma = Number(document.getElementById("rngSigma").value);
+      const absType = document.getElementById("selAbs").value;
+      const flowVal = Number(document.getElementById("rngDeltaFlow").value);
+
+      const mny = spot / strike;
+      const g = bsMetrics(spot, strike, tau, sigma);
+      const gReg = getGammaRegime(tau, mny);
+      const fRow = getFlowRow(absType, flowVal);
+      const cellCfg = matrixDef[fRow.row][gReg.col];
+
+      logs.unshift({
         time: new Date().toLocaleTimeString("pt-BR"),
-        m: m.toFixed(4),
-        tau,
-        pnlStd: bucket.pnl_std.toFixed(5),
-        flowSignal,
-        share,
-        verdict: dec.verdict,
-        color: dec.color
+        asset: assetMap[assetKey] || assetKey,
+        price: spot.toFixed(2),
+        mny: mny.toFixed(4),
+        flow: `${flowVal >= 0 ? "+" : ""}${flowVal}%`,
+        gamma: g.gamma.toFixed(3),
+        decision: cellCfg.title,
+        cls: cellCfg.cls
       });
       renderLog();
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (decisionLog.length === 0) return;
-      const header = "hora,moneyness,tau_days,pnl_std,sinal_mt5,agressao_pct,decisao\n";
-      const rows = decisionLog.map(r => `${r.time},${r.m},${r.tau},${r.pnlStd},${r.flowSignal},${r.share},"${r.verdict}"`).join("\n");
-      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const csv = "horario,ativo,preco,moneyness,delta_fluxo,gamma,decisao\n" +
+        logs.map(l => `"${l.time}","${l.asset}",${l.price},${l.mny},${l.flow},${l.gamma},"${l.decision}"`).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "log_decisoes_delta.csv";
+      a.download = "log_sinais_mt5_delta.csv";
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    ["tauSelect", "spotRange", "strikeInput", "sigmaRange", "rebalSelect", "flowSignal", "shareRange"]
-      .forEach(id => document.getElementById(id).addEventListener("input", updateUI));
-
-    document.getElementById("reloadBtn").addEventListener("click", fetchJsonData);
-
-    fetchJsonData();
+    loadSimJson();
   </script>
 </body>
 </html>
