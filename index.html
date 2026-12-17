@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Unificado — Delta de Fluxo (MT5) × Risco de Hedge (BS/MC)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #253049;
+      --text: #e6edf7;
+      --muted: #8b9bb7;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px;
+    }
+
+    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(16,185,129,0.35); background: var(--green-soft); }
+    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.35); background: var(--amber-soft); }
+    .badge.danger { color: var(--red); border-color: rgba(239,68,68,0.35); background: var(--red-soft); }
+
+    button {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .field label span { color: var(--text); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .decision-box {
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      margin-top: 6px;
+    }
+    .decision-title { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .decision-verdict { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+    .decision-desc { font-size: 0.8rem; color: var(--muted); }
+
+    .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .kpi .label { font-size: 0.73rem; color: var(--muted); }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-wrap { position: relative; height: 260px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Sistema Unificado — Delta de Fluxo (MT5) × Risco de Hedge (BS/MC)</h1>
+        <p>Integrado ao repositório <code>wcoelho2606/delta-risk-engine</code> • <code>data/simulation_risk.json</code></p>
+      </div>
+      <div class="status-bar">
+        <span id="jsonStatus" class="badge warn">Carregando JSON...</span>
+        <span id="updatedAt" class="badge">Atualizado: —</span>
+        <button id="reloadBtn" type="button">Atualizar JSON</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- Controles -->
+      <aside class="card">
+        <h2>Parâmetros de Entrada</h2>
+        <div class="controls">
+          <div class="field">
+            <label>Horizonte (<code>tau_days</code>) <span id="tauVal">5 dias</span></label>
+            <select id="tauSelect">
+              <option value="18">18 dias restantes</option>
+              <option value="10">10 dias restantes</option>
+              <option value="5" selected>5 dias restantes</option>
+              <option value="1">1 dia restante (Vencimento)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Spot (S) <span id="spotVal">100.0</span></label>
+            <input id="spotRange" type="range" min="94" max="106" step="0.25" value="100" />
+          </div>
+
+          <div class="field">
+            <label>Strike (K) <span id="strikeVal">100.0</span></label>
+            <input id="strikeInput" type="number" step="0.5" value="100" />
+          </div>
+
+          <div class="field">
+            <label>Volatilidade Anual (SIGMA) <span id="sigmaVal">0.18</span></label>
+            <input id="sigmaRange" type="range" min="0.08" max="0.45" step="0.01" value="0.18" />
+          </div>
+
+          <div class="field">
+            <label>Rebalanceamentos (último dia) <span id="rebalVal">24</span></label>
+            <select id="rebalSelect">
+              <option value="1">1 rebalanceamento</option>
+              <option value="4">4 rebalanceamentos</option>
+              <option value="12">12 rebalanceamentos</option>
+              <option value="24" selected>24 rebalanceamentos</option>
+              <option value="78">78 rebalanceamentos</option>
+              <option value="390">390 rebalanceamentos</option>
+            </select>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 4px 0;" />
+
+          <h2>Sinal de Fluxo (MT5)</h2>
+          <div class="field">
+            <label>Estado do VolumeDeltaAbsorption</label>
+            <select id="flowSignal">
+              <option value="BUY_ABS">Absorção Compradora (Buyers in Control)</option>
+              <option value="SELL_ABS">Absorção Vendedora (Sellers in Control)</option>
+              <option value="MONITOR">Monitorando Fluxo (Sem Absorção)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Proporção de Agressão no Flush <span id="shareVal">62%</span></label>
+            <input id="shareRange" type="range" min="50" max="95" step="1" value="62" />
+          </div>
+
+          <div id="decisionBox" class="decision-box">
+            <div class="decision-title">Matriz de Decisão Unificada</div>
+            <div id="decisionVerdict" class="decision-verdict">—</div>
+            <div id="decisionDesc" class="decision-desc">—</div>
+          </div>
+
+          <button id="logSignalBtn" type="button" class="secondary">Registrar Sinal no Log</button>
+        </div>
+      </aside>
+
+      <!-- Métricas e Gráficos -->
+      <section class="right-col">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Moneyness (S / K)</div>
+            <div id="kpiMoneyness" class="val mono">1.0000</div>
+            <div id="kpiBucket" class="sub">Bucket JSON: —</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Dispersão P&L (JSON)</div>
+            <div id="kpiPnlStd" class="val mono">—</div>
+            <div id="kpiCount" class="sub">Amostra: —</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Call Delta / Gamma (BS)</div>
+            <div id="kpiDelta" class="val mono">—</div>
+            <div id="kpiGamma" class="sub">Gamma: —</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Erro Rebalanceamento</div>
+            <div id="kpiRebalStd" class="val mono">—</div>
+            <div id="kpiRebalSub" class="sub">Último dia (n=24)</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="card">
+            <h2>Spread de P&L por Moneyness (JSON)</h2>
+            <div class="chart-wrap">
+              <canvas id="moneynessChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Curva de Rebalanceamento (Último Dia)</h2>
+            <div class="chart-wrap">
+              <canvas id="rebalChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            Log de Coleta de Decisões (Pronto para Exportar CSV)
+            <button id="exportCsvBtn" type="button" class="secondary" style="padding:4px 10px;font-size:0.74rem;">Baixar CSV</button>
+          </h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>S / K</th>
+                  <th>tau</th>
+                  <th>pnl_std (JSON)</th>
+                  <th>Sinal MT5</th>
+                  <th>Agressão</th>
+                  <th>Decisão</th>
+                </tr>
+              </thead>
+              <tbody id="logBody">
+                <tr>
+                  <td colspan="7" style="color:var(--muted);text-align:center;">Nenhum sinal registrado ainda. Clique em "Registrar Sinal no Log".</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const JSON_URL = "https://raw.githubusercontent.com/wcoelho2606/delta-risk-engine/main/data/simulation_risk.json";
+    const R_FREE = 0.02;
+    const DT = 1 / 252;
+
+    let simData = null;
+    let moneynessChart = null;
+    let rebalChart = null;
+    const decisionLog = [];
+
+    // Black-Scholes helpers (normal CDF approximation)
+    function normPdf(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    }
+    function normCdf(x) {
+      const t = 1 / (1 + 0.2316419 * Math.abs(x));
+      const d = 0.3989423 * Math.exp(-x * x / 2);
+      const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return x > 0 ? 1 - p : p;
+    }
+    function bsGreeks(S, K, tauDays, sig) {
+      const T = Math.max(tauDays * DT, 1e-6);
+      const d1 = (Math.log(S / K) + (R_FREE + 0.5 * sig * sig) * T) / (sig * Math.sqrt(T));
+      return {
+        delta: normCdf(d1),
+        gamma: normPdf(d1) / (S * sig * Math.sqrt(T))
+      };
+    }
+
+    // Fallback data if offline / CORS blocked
+    function buildFallbackData() {
+      const makeBuckets = (peak) => {
+        const arr = [];
+        for (let i = 0; i < 48; i++) {
+          const m = 0.94125 + i * 0.0025;
+          const dist = Math.abs(m - 1.0);
+          const val = peak * Math.exp(-(dist * dist) / (2 * 0.022 * 0.022));
+          arr.push({ moneyness: Number(m.toFixed(5)), count: 2500, pnl_std: Number(val.toFixed(5)) });
+        }
+        return arr;
+      };
+      return {
+        updated_at_utc: "fallback-local",
+        by_tau: {
+          tau_18: { tau_days: 18, buckets: makeBuckets(0.07592) },
+          tau_10: { tau_days: 10, buckets: makeBuckets(0.10321) },
+          tau_5:  { tau_days: 5,  buckets: makeBuckets(0.14660) },
+          tau_1:  { tau_days: 1,  buckets: makeBuckets(0.34577) }
+        },
+        rebalance_curve: [
+          { rebalances: 1, pnl_std: 0.34125, pnl_mean: 0.0002 },
+          { rebalances: 4, pnl_std: 0.18377, pnl_mean: -0.00042 },
+          { rebalances: 12, pnl_std: 0.10953, pnl_mean: 0.00009 },
+          { rebalances: 24, pnl_std: 0.07888, pnl_mean: 0.00007 },
+          { rebalances: 78, pnl_std: 0.04439, pnl_mean: 0.0001 },
+          { rebalances: 390, pnl_std: 0.02016, pnl_mean: -0.00001 }
+        ]
+      };
+    }
+
+    async function fetchJsonData() {
+      const statusEl = document.getElementById("jsonStatus");
+      const updEl = document.getElementById("updatedAt");
+      statusEl.className = "badge warn";
+      statusEl.textContent = "Carregando JSON...";
+      try {
+        const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        simData = await res.json();
+        statusEl.className = "badge ok";
+        statusEl.textContent = "JSON conectado (GitHub)";
+        const dt = simData.updated_at_utc ? new Date(simData.updated_at_utc).toLocaleString("pt-BR") : "OK";
+        updEl.textContent = `Atualizado: ${dt}`;
+      } catch (err) {
+        simData = buildFallbackData();
+        statusEl.className = "badge danger";
+        statusEl.textContent = "Fallback local ativo";
+        updEl.textContent = "Sem conexão ao Raw";
+      }
+      updateUI();
+    }
+
+    function getClosestBucket(tauKey, m) {
+      const block = simData.by_tau[tauKey] || Object.values(simData.by_tau)[0];
+      const valid = block.buckets.filter(b => b.pnl_std !== null);
+      let best = valid[0], minD = Math.abs(best.moneyness - m);
+      for (const b of valid) {
+        const d = Math.abs(b.moneyness - m);
+        if (d < minD) { minD = d; best = b; }
+      }
+      return best;
+    }
+
+    function evaluateDecision(pnlStd, m, tau, flowSignal, share) {
+      const nearStrike = Math.abs(m - 1.0) <= 0.015;
+      const highRisk = pnlStd >= 0.14 || (tau <= 5 && nearStrike);
+      const medRisk = pnlStd >= 0.08 && !highRisk;
+
+      if (flowSignal === "MONITOR") {
+        return {
+          verdict: "AGUARDAR CONFIRMAÇÃO",
+          desc: "Sem sinal de absorção ativo no MT5. Apenas monitorar o nível de volume.",
+          color: "var(--muted)"
+        };
+      }
+      if (highRisk) {
+        return {
+          verdict: share >= 65 ? "ENTRADA REDUZIDA (50%)" : "CAUTELA / EVITAR",
+          desc: `Alta dispersão de hedge (pnl_std=${pnlStd.toFixed(4)}) perto do strike/vencimento. Exige absorção forte.`,
+          color: "var(--red)"
+        };
+      }
+      if (medRisk) {
+        return {
+          verdict: "CONFIRMAÇÃO EXTRA",
+          desc: `Risco moderado (pnl_std=${pnlStd.toFixed(4)}). Validar fechamento acima/abaixo do HVN antes de entrar.`,
+          color: "var(--amber)"
+        };
+      }
+      return {
+        verdict: "APROVADO (TAMANHO PADRÃO)",
+        desc: `Dispersão controlada (pnl_std=${pnlStd.toFixed(4)}) com sinal de absorção no MT5.`,
+        color: "var(--green)"
+      };
+    }
+
+    function updateCharts(tauKey, currentMoneyness, currentRebal) {
+      const block = simData.by_tau[tauKey] || Object.values(simData.by_tau)[0];
+      const valid = block.buckets.filter(b => b.pnl_std !== null);
+      const labels = valid.map(b => b.moneyness.toFixed(4));
+      const vals = valid.map(b => b.pnl_std);
+      const pointColors = valid.map(b => Math.abs(b.moneyness - currentMoneyness) < 0.002 ? "#f59e0b" : "#38bdf8");
+
+      if (moneynessChart) moneynessChart.destroy();
+      moneynessChart = new Chart(document.getElementById("moneynessChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: `pnl_std (${tauKey})`,
+            data: vals,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56,189,248,0.12)",
+            pointBackgroundColor: pointColors,
+            pointRadius: valid.map(b => Math.abs(b.moneyness - currentMoneyness) < 0.002 ? 6 : 2),
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#8b9bb7" } } },
+          scales: {
+            x: { ticks: { color: "#8b9bb7", maxTicksLimit: 8 }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#8b9bb7" }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+
+      const rc = simData.rebalance_curve || [];
+      if (rebalChart) rebalChart.destroy();
+      rebalChart = new Chart(document.getElementById("rebalChart"), {
+        type: "bar",
+        data: {
+          labels: rc.map(r => `${r.rebalances}x`),
+          datasets: [{
+            label: "pnl_std (último dia)",
+            data: rc.map(r => r.pnl_std),
+            backgroundColor: rc.map(r => r.rebalances === currentRebal ? "#10b981" : "#6366f1"),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#8b9bb7" } } },
+          scales: {
+            x: { ticks: { color: "#8b9bb7" }, grid: { display: false } },
+            y: { ticks: { color: "#8b9bb7" }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+    }
+
+    function updateUI() {
+      if (!simData) return;
+      const tau = Number(document.getElementById("tauSelect").value);
+      const tauKey = `tau_${tau}`;
+      const S = Number(document.getElementById("spotRange").value);
+      const K = Math.max(0.01, Number(document.getElementById("strikeInput").value) || 100);
+      const sig = Number(document.getElementById("sigmaRange").value);
+      const rebal = Number(document.getElementById("rebalSelect").value);
+      const flowSignal = document.getElementById("flowSignal").value;
+      const share = Number(document.getElementById("shareRange").value);
+
+      document.getElementById("tauVal").textContent = `${tau} ${tau === 1 ? "dia" : "dias"}`;
+      document.getElementById("spotVal").textContent = S.toFixed(2);
+      document.getElementById("strikeVal").textContent = K.toFixed(2);
+      document.getElementById("sigmaVal").textContent = sig.toFixed(2);
+      document.getElementById("rebalVal").textContent = String(rebal);
+      document.getElementById("shareVal").textContent = `${share}%`;
+
+      const m = S / K;
+      const bucket = getClosestBucket(tauKey, m);
+      const greeks = bsGreeks(S, K, tau, sig);
+      const rebalItem = (simData.rebalance_curve || []).find(r => r.rebalances === rebal);
+
+      document.getElementById("kpiMoneyness").textContent = m.toFixed(4);
+      document.getElementById("kpiBucket").textContent = `Bucket JSON: ${bucket.moneyness.toFixed(5)}`;
+      document.getElementById("kpiPnlStd").textContent = bucket.pnl_std.toFixed(5);
+      document.getElementById("kpiCount").textContent = `Amostra: ${bucket.count} caminhos`;
+      document.getElementById("kpiDelta").textContent = greeks.delta.toFixed(4);
+      document.getElementById("kpiGamma").textContent = `Gamma: ${greeks.gamma.toFixed(4)}`;
+      document.getElementById("kpiRebalStd").textContent = rebalItem ? rebalItem.pnl_std.toFixed(5) : "—";
+      document.getElementById("kpiRebalSub").textContent = `Último dia (n=${rebal})`;
+
+      const dec = evaluateDecision(bucket.pnl_std, m, tau, flowSignal, share);
+      const vEl = document.getElementById("decisionVerdict");
+      vEl.textContent = dec.verdict;
+      vEl.style.color = dec.color;
+      document.getElementById("decisionDesc").textContent = dec.desc;
+
+      updateCharts(tauKey, m, rebal);
+    }
+
+    function renderLog() {
+      const tbody = document.getElementById("logBody");
+      if (decisionLog.length === 0) return;
+      tbody.innerHTML = decisionLog.map(row => `
+        <tr>
+          <td class="mono">${row.time}</td>
+          <td class="mono">${row.m}</td>
+          <td>${row.tau}d</td>
+          <td class="mono">${row.pnlStd}</td>
+          <td>${row.flowSignal}</td>
+          <td>${row.share}%</td>
+          <td style="font-weight:600;color:${row.color}">${row.verdict}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("logSignalBtn").addEventListener("click", () => {
+      if (!simData) return;
+      const tau = Number(document.getElementById("tauSelect").value);
+      const S = Number(document.getElementById("spotRange").value);
+      const K = Math.max(0.01, Number(document.getElementById("strikeInput").value) || 100);
+      const flowSignal = document.getElementById("flowSignal").value;
+      const share = Number(document.getElementById("shareRange").value);
+      const m = S / K;
+      const bucket = getClosestBucket(`tau_${tau}`, m);
+      const dec = evaluateDecision(bucket.pnl_std, m, tau, flowSignal, share);
+
+      decisionLog.unshift({
+        time: new Date().toLocaleTimeString("pt-BR"),
+        m: m.toFixed(4),
+        tau,
+        pnlStd: bucket.pnl_std.toFixed(5),
+        flowSignal,
+        share,
+        verdict: dec.verdict,
+        color: dec.color
+      });
+      renderLog();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (decisionLog.length === 0) return;
+      const header = "hora,moneyness,tau_days,pnl_std,sinal_mt5,agressao_pct,decisao\n";
+      const rows = decisionLog.map(r => `${r.time},${r.m},${r.tau},${r.pnlStd},${r.flowSignal},${r.share},"${r.verdict}"`).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "log_decisoes_delta.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    ["tauSelect", "spotRange", "strikeInput", "sigmaRange", "rebalSelect", "flowSignal", "shareRange"]
+      .forEach(id => document.getElementById(id).addEventListener("input", updateUI));
+
+    document.getElementById("reloadBtn").addEventListener("click", fetchJsonData);
+
+    fetchJsonData();
+  </script>
+</body>
+</html>
